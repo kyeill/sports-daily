@@ -1,3 +1,38 @@
+## 2026-12-03 — blue for the result everybody saw coming
+
+Orange was doing two jobs. A rival beaten is worth seeing, but a rival beaten
+by a twenty-point underdog is a different piece of news from a rival beaten by
+the best team in the country, and the page was shouting equally about both.
+
+So there are three colours now. **Orange** for the upset: a rival beaten by a
+side that should have lost, or one of his winning as an underdog. **Blue**
+(`--rank`, `#8fb0d8`, which is the one Games History uses) for the expected
+result he still wanted: a rival beaten by the favourite, or one of his winning
+as a favourite. Grey unchanged, plain ink unchanged. The live script ranks
+them orange over blue over grey, so a row that is both reads as the upset.
+
+**The hard part was knowing who was favoured after the whistle.** ESPN deletes
+the odds the moment a game ends. Measured over three weeks of results, only
+**seven of a hundred** coloured rows could be judged at all, every one of them
+college basketball — the one sport where Torvik's projection outlives the
+game. Football, hockey and the pro leagues had nothing, which is to say Ohio
+State and Notre Dame losing a football game, the cases he most wants the
+distinction for.
+
+So the ledger remembers it. It already holds a row per game to keep played
+rows on the page; that row now carries the favoured side too, written while
+the game is still to come and never written over once it starts, because by
+then the odds are gone and the live game knows nothing. 101 of the 151 rows in
+it carry one already.
+
+Checked all four ways by hand: rival beaten by the underdog stays orange,
+rival beaten by the favourite turns blue, his own winning as a favourite turns
+blue, his own winning as an underdog keeps the orange it reaches earlier.
+
+It cannot know about games played before it started remembering, so blue fills
+in from here rather than appearing across the archive. Two rows on today's
+build, fourteen more armed for the live script.
+
 ## 2026-12-03 — what "my hardcoded list" meant, and what it did not
 
 He pointed at a low-major visiting a team on one of his lists and said those

@@ -138,6 +138,10 @@ h2 {
 /* The same grey the records and table places use, so a result that went the
    wrong way recedes to the weight of the thing it replaced. */
 .s-rec.score.bad { color: var(--muted); }
+/* The result the line called for: a rival beaten by the side that was meant
+   to beat them, or one of his winning as a favourite. Worth marking, not
+   worth the orange. */
+.s-rec.score.due { color: var(--rank); }
 .s-rec.score { color: var(--ink); font-size: 13px;
   font-variant-numeric: tabular-nums; }
 /* The team that lost. Struck through and dimmed -- the line alone is easy to

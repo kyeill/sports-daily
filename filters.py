@@ -1336,6 +1336,59 @@ def outcome_colour(game, config):
     return ""
 
 
+def _favoured_side(game):
+    """'home'/'away' -- the side the line made favourite, or '' if unpriced.
+
+    `_was_favoured` is the ledger's memory of it, written while the game was
+    still to come. It answers last because a live line is better evidence
+    than a remembered one, and first among the finished, where ESPN has
+    deleted the odds and there is nothing else left.
+    """
+    for key in ("spread_side", "spread_proxy_side", "_was_favoured"):
+        side = game.get(key)
+        if side in ("home", "away"):
+            return side
+    return ""
+
+
+def _good_side(game, config):
+    """The side whose result turned this row orange, or ''."""
+    for rule in (config.get("outcome_colours") or {}).get("good") or []:
+        side = _outcome_rule_hits(game, rule)
+        if side:
+            return side
+    return ""
+
+
+def _as_expected(game, config, colour):
+    """'due' where the result is the one the line called for, else `colour`.
+
+    Orange has been doing two jobs. A rival beaten is worth seeing, but a
+    rival beaten by the side that was supposed to beat them is a different
+    piece of news from a rival beaten by somebody who should have lost, and
+    the page was shouting equally about both. Blue is the quieter one: the
+    result everybody expected, and still the result he wanted.
+
+    The same cut the other way for his own. A win he was favoured for goes
+    blue; the upset he was not favoured for keeps the orange, which it reaches
+    before this is called.
+
+    An unpriced game has no expectation to measure against and keeps whatever
+    colour it had.
+    """
+    favoured = _favoured_side(game)
+    if not favoured:
+        return colour
+    if colour == "good":
+        beaten = _good_side(game, config)
+        return "due" if beaten and beaten != favoured else colour
+    if not colour:
+        mine = game.get("my_side")
+        if mine and mine == favoured and _outcome_of(game, mine) == "win":
+            return "due"
+    return colour
+
+
 def outcome_watch(game, config):
     """[(mood, side, 'LD')] -- what would colour this row, at any score.
 
@@ -1348,6 +1401,7 @@ def outcome_watch(game, config):
         # Grey at any score, so there is no comparison to hand the browser.
         return out
     rules = config.get("outcome_colours") or {}
+    favoured = _favoured_side(game)
     for key in ("good", "bad"):
         for rule in rules.get(key) or []:
             named = [s for s in ("home", "away")
@@ -1361,7 +1415,16 @@ def outcome_watch(game, config):
                 continue
             letters = "".join(o[0].upper() for o in (rule.get("on") or []))
             if letters:
-                out.append((key, side, letters))
+                mood = key
+                if key == "good" and favoured and side != favoured:
+                    mood = "due"       # beaten by the side that should win
+                out.append((mood, side, letters))
+    # His own, winning the game he was favoured to win. No rule says this --
+    # it is the absence of one, which is why it is added here rather than
+    # written into `outcome_colours`.
+    mine = game.get("my_side")
+    if mine and favoured and mine == favoured:
+        out.append(("due", mine, "W"))
     return out
 
 
@@ -1460,7 +1523,7 @@ def score_highlight(game, config, favourite):
     # games the ranking test ignores entirely.
     if rival_live_hits(game, config):
         return "good"
-    return outcome_colour(game, config)
+    return _as_expected(game, config, outcome_colour(game, config))
 
 
 def _spread_limit(game, league):

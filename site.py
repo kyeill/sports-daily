@@ -377,6 +377,7 @@ APP_JS = """
       // which is never polled again, so it never came back.
       if (cell && st.mood !== undefined) {
         cell.classList.toggle('good', st.mood === 'good');
+        cell.classList.toggle('due', st.mood === 'due');
         cell.classList.toggle('bad', st.mood === 'bad');
       }
       if (name) {
@@ -473,7 +474,11 @@ APP_JS = """
         ? (settled === 'draw' ? 'D' : settled === side ? 'W' : 'L')
         : mine === theirs ? 'D' : (mine > theirs ? 'W' : 'L');
       if (letters.indexOf(result) < 0) { return; }
-      if (bits[0] === 'good') { best = 'good'; } else if (!best) { best = 'bad'; }
+      // Orange outranks blue outranks grey: a row that is both an upset and
+      // an expected result is the upset.
+      if (bits[0] === 'good') { best = 'good'; }
+      else if (bits[0] === 'due') { if (best !== 'good') { best = 'due'; } }
+      else if (!best) { best = 'bad'; }
     });
     return best;
   }

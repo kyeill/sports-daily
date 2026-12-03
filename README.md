@@ -476,6 +476,30 @@ The eight it was chosen against, mixed onto the card at ten per cent: maize
 `#342f20`, white `#343439`, navy `#1d1e28`, Honolulu blue `#1b2732`, red
 `#301d23`, black `#1b1b20`.
 
+## The score's colour
+
+Three, not two. **Orange** is a result worth sitting up for: a rival beaten by
+somebody who should have lost to them, or one of his winning as an underdog.
+**Blue** (`--rank`, the same one Games History uses) is the result everybody
+saw coming and he still wanted: a rival beaten by the side that was meant to
+beat them, or one of his winning as a favourite. **Grey** is the one that went
+the wrong way, and the plain ink is everything else.
+
+Orange had been doing both jobs, so the page shouted equally about Ohio State
+losing to a 20-point underdog and Ohio State losing to the best team in the
+country.
+
+**Which meant knowing who was favoured, after the game.** ESPN deletes the
+odds the moment one ends, so a finished row had nothing to measure against --
+on three weeks of results only seven could be judged, all of them college
+basketball, where Torvik's projection survives. The ledger now remembers the
+favoured side as well as the build: written while the game is still to come,
+never written over afterwards. `_favoured_side` prefers a live line and falls
+back to that memory, which is all a finished game has.
+
+It knows nothing about games played before it started remembering, so blue
+fills in from here rather than appearing on the archive.
+
 ## The colour stripe
 
 **Black is never printed.** A colour with no hue left in it -- black, or a

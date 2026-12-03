@@ -253,8 +253,20 @@ SHOWN = os.path.join(HERE, "output", "history", "shown.json")
 SHOWN_DAYS = 45
 
 
+def _entry(value):
+    """A ledger row as a dict, however old the file that holds it.
+
+    It used to be the build date alone. It now carries the favoured side with
+    it, because ESPN deletes the line the moment a game ends and the page
+    wants to know afterwards what was expected of it.
+    """
+    if isinstance(value, dict):
+        return value
+    return {"build": value} if isinstance(value, str) else {}
+
+
 def load_shown(path=SHOWN):
-    """({game id: the build that last kept it}, the build before this one).
+    """({game id: {build, fav}}, the build before this one).
 
     The second half is what makes the ledger mean anything. A row is pinned
     only if it survived the LAST build before it started -- so a fixture that
@@ -267,7 +279,8 @@ def load_shown(path=SHOWN):
         with open(path, encoding="utf-8") as fh:
             data = json.load(fh)
         if isinstance(data, dict) and isinstance(data.get("games"), dict):
-            return data["games"], data.get("build") or ""
+            return ({k: _entry(v) for k, v in data["games"].items()},
+                    data.get("build") or "")
     except (OSError, ValueError):
         pass
     return {}, ""
@@ -276,7 +289,8 @@ def load_shown(path=SHOWN):
 def save_shown(shown, today, path=SHOWN, keep_days=SHOWN_DAYS):
     """Write the ledger back, dropping what has scrolled out of reach."""
     cutoff = (today - timedelta(days=keep_days)).isoformat()
-    trimmed = {k: v for k, v in shown.items() if v >= cutoff}
+    trimmed = {k: v for k, v in shown.items()
+               if (_entry(v).get("build") or "") >= cutoff}
     try:
         os.makedirs(os.path.dirname(path), exist_ok=True)
         with open(path, "w", encoding="utf-8") as fh:
@@ -308,7 +322,7 @@ def _settle_started(kept, slate, shown, last_build):
         return kept
     started = lambda g: (g.get("state") or "") != "pre"
     vouched = {g.get("id") for g in slate
-               if started(g) and shown.get(g.get("id")) == last_build}
+               if started(g) and _entry(shown.get(g.get("id"))).get("build") == last_build}
     if not vouched and any(started(g) for g in kept):
         return kept
     settled = [g for g in kept
@@ -344,6 +358,13 @@ def collect(config, day, tz, only=None, lurkers=False, brackets=None,
         # UTC day, so trust our own local-day comparison instead.
         games = [g for g in games if g["start_local"].date() == day]
         slate.extend(games)
+        # What the line said before kickoff, read back from the ledger. ESPN
+        # deletes the odds the moment a game ends, so without this a finished
+        # row has no idea whether its result was the expected one.
+        for game in games:
+            remembered = _entry((shown or {}).get(game.get("id"))).get("fav")
+            if remembered:
+                game["_was_favoured"] = remembered
         mark_standalone(games)
         # A projected line for the leagues whose real one arrives too late to
         # be any use when the page is built. Before evaluate, which is where
@@ -396,8 +417,20 @@ def collect(config, day, tz, only=None, lurkers=False, brackets=None,
         # sixteen tabs and they all belong to the same build.
         stamp = (build_day or day).isoformat()
         for game in kept:
-            if game.get("id"):
-                shown[game["id"]] = stamp
+            ident = game.get("id")
+            if not ident:
+                continue
+            was = _entry(shown.get(ident))
+            row = {"build": stamp}
+            # Who the line favoured, remembered from while it still existed.
+            # Written only before kickoff, and never written over: afterwards
+            # ESPN has deleted the odds and the live game knows nothing.
+            favoured = (filters._favoured_side(game)
+                        if (game.get("state") or "") == "pre" else "")
+            keep_fav = favoured or was.get("fav") or ""
+            if keep_fav:
+                row["fav"] = keep_fav
+            shown[ident] = row
     kept.extend(lurking)
     return kept, stats
 
