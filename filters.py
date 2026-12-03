@@ -1483,7 +1483,9 @@ def is_blowout(game, league):
     """A game nobody expects to be competitive, and no reason to keep it.
 
     Only ever applied to the ordinary sections: your own teams and the
-    highlights are never dropped for being lopsided.
+    highlights are never dropped for being lopsided. The watchlist is not
+    spared, though -- a rival is on the page because watching them lose is
+    worth the row, and that is not a 1-8 visitor's game.
 
     Judged on what was known BEFORE the game, always. ESPN deletes the odds
     the moment a game ends, and the final margin was standing in for them --
@@ -1776,7 +1778,12 @@ def evaluate(game, league, config):
     if config.get("exclude_exhibitions", True) and is_exhibition(game):
         keep = False
 
-    if tier == "interest" and is_blowout(game, league):
+    # The watchlist is not exempt from this. A rival is on the page because
+    # watching them lose is worth the row, and a rival at home to a 1-8
+    # visitor is not that game -- Long Island at Notre Dame was being kept by
+    # the rivalry alone, nineteen points short of a contest. His own teams are
+    # untouched, as they are by every rule in here.
+    if tier in ("interest", "watch") and not fav_hit and is_blowout(game, league):
         keep = False
 
     # Named in `never_drop`, and that is the end of the argument. Last, so it

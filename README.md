@@ -182,6 +182,17 @@ typical Sunday 13 of 13 games qualify.
 A December Sunday comes out at 2 games kept from 14.
 
 **MLB** — Tigers pinned, plus the AL Central and wild card races from July.
+**A rival's cupcake is off the page too.** The blowout rule used to apply
+only to tier `interest`, so a game kept by the watchlist skipped it entirely
+-- Long Island at Notre Dame, nineteen points short of a contest, was being
+held there by the rivalry alone. It now applies to the watchlist as well. A
+rival is on the page because watching them lose is worth the row, and that is
+not a 1-8 visitor's game. Sixteen rows over a month: Notre Dame, Syracuse,
+Ohio State and Michigan State at home to low majors.
+
+**His own teams are never caught by it**, as they are never caught by any of
+these. Cornell is on `never_drop` besides.
+
 **Below the top division is off the page.** `exclude_lower_division` was a
 basketball rule and is now a football one too: an FCS visitor on a Power Four
 Saturday is a tune-up, and nothing else can see it -- Vegas does not price
