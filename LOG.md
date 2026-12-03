@@ -1,29 +1,24 @@
-## 2026-12-03 — a rival's cupcake is still a cupcake
+## 2026-12-03 — what "my hardcoded list" meant, and what it did not
 
 He pointed at a low-major visiting a team on one of his lists and said those
-can be ignored when the line says so. He is right, and the cause was narrower
-than it looked: **the blowout rule only ever applied to tier `interest`**, so
-a game held on the page by the watchlist skipped it outright. Long Island
-University, 1-8, at Notre Dame, nineteen points short of a contest by Torvik,
-was there on the strength of the rivalry alone.
+can be ignored when the line says so. I read "hardcoded list" as the
+watchlist, extended the blowout rule to cover tier `watch`, and took sixteen
+rivalry games off the page — Long Island at Notre Dame, Colgate at Syracuse,
+Stony Brook at Ohio State. He meant the conference and ranking lists, not the
+rivals. **Reverted: the rule is tier `interest` only, as it was.**
 
-It now applies to the watchlist too. Sixteen rows over the month either side
-of today: Central Michigan, Stonehill and Long Island at Notre Dame; UAlbany,
-Colgate and Mercyhurst at Syracuse; Lipscomb and Stony Brook at Ohio State;
-Drake and Merrimack at Michigan State.
+A rival's game is on the page for the rivalry, and a bad visitor does not take
+that away. Written into `is_blowout`'s docstring so the next reading of it
+does not make the same leap.
 
-**Nothing of his moved — checked, zero.** A favourite is exempt by name in the
-test, and Cornell is on `never_drop` besides, so UAlbany at Cornell on the 8th
-stays where it is (and is only 8.1 points out in any case).
-
-One thing worth recording from the hunt. The game he actually named — Wagner
-at St. John's, which he remembered as Marquette — is already gone from a fresh
-build, and was on the live page only because **Torvik had not published a
-number for that date when the morning build ran**. The projection arrives
-closer to the day, so a mismatch a week out can sit on the page with nothing
-able to judge it, and drop off once there is. That is the system working as
-designed rather than a second bug, but it is why the page and a rebuild
-disagreed.
+**The case he actually raised needed no change at all.** Wagner at St. John's
+— he remembered it as Marquette on the 1st — is kept by `ranked`, which is
+tier `interest`, which the blowout rule has always covered. A fresh build
+drops it on a projection of 36 against a limit of 10. It was on the live page
+because **Torvik had not published a number for that date when the morning
+build ran**: the projections arrive closer to the day, so a mismatch a week
+out can sit there with nothing able to judge it, and go once there is. The
+page and a rebuild disagreeing about the same game is that gap, not a rule.
 
 ## 2026-11-27 (later) — a pro team with a line drops its nickname to fit
 
