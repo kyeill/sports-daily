@@ -245,7 +245,9 @@ h2 {
      being cut short or swapped for something briefer. */
   .s-name .t { display: inline; white-space: normal; overflow: visible;
     text-overflow: clip; }
-  .s-spread { display: inline; }
+  /* Whole or not at all: "(+130" on one line and "ML)" on the next reads as
+     two broken things. Where it cannot fit beside the name it drops below. */
+  .s-spread { display: inline; white-space: nowrap; }
   .s-rec { font-size: 11.5px; }
   .when, .nets { font-size: 12.5px; }
   .s-note .wide { display: none; }
@@ -343,7 +345,9 @@ def _side_html(team, show_records, config, line="", score=None, lost=False,
     # Once a game starts the score takes the record's place: that is where a
     # scoreboard puts it, and it is the thing worth reading by then.
     detail = score if score is not None else (team.get("detail") if show_records else "")
-    spread = ('<span class="s-spread">(%s)</span>' % _esc(line)) if line else ""
+    # <wbr>: the two spans meet with nothing between them, so without it a
+    # one-word name and its line have nowhere to break and run off the edge.
+    spread = ('<wbr><span class="s-spread">(%s)</span>' % _esc(line)) if line else ""
     label = team.get("label") or team.get("short") or team.get("name") or ""
     if line:
         label = (config.get("short_name_with_spread") or {}).get(label, label)
@@ -485,6 +489,13 @@ def _game_html(game, show_league, config):
                 name = (game[s].get("name") or "").strip()
                 if name.startswith(places[s] + " "):
                     cities[s] = name[len(places[s]):].strip()
+    # Soccer falls back to ESPN's short club name instead -- "Brighton (+130
+    # ML)", "New England (+150 ML)" -- the name a club is called by anyway.
+    # Not the city ("Manchester"), and not when both sides would share one.
+    if (game.get("sport") or "") == "Soccer":
+        shorts = {s: (game[s].get("short") or "").strip() for s in ("home", "away")}
+        if shorts["home"] and shorts["away"] and shorts["home"] != shorts["away"]:
+            cities = shorts
     if config.get("show_odds", True) and game.get("spread_side"):
         lines[game["spread_side"]] = game.get("spread_label") or ""
 

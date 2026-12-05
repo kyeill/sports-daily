@@ -1,3 +1,21 @@
+## 2026-12-05 — soccer clubs shorten too when the line would wrap
+
+"Brighton & Hove Albion (+130 ML)" and "New England Revolution (+150 ML)"
+took two lines on a phone, with the line itself split as "(+130" / "ML)".
+Clubs carrying a line now fall back to ESPN's short name -- Brighton, New
+England, Man City, Spurs, Dortmund -- by the same measured-on-screen rule as
+the pro nickname drop: only when the full name would wrap, never on desktop.
+
+Two fixes along the way. The line is now `nowrap`, so it moves below whole
+rather than breaking inside the brackets. And a `<wbr>` sits between the name
+and the line: the two spans met with no break point between them, so a
+one-word name like "Brighton" could not wrap and ran 16px into the record at
+320px. On that narrowest width the short name is kept only when it takes
+fewer lines than the full one did.
+
+Checked at 320, 360, 393, 412 and 1000px on today's build: one line at 360
+and up, no overflow anywhere.
+
 ## 2026-12-03 — blue for the result everybody saw coming
 
 Orange was doing two jobs. A rival beaten is worth seeing, but a rival beaten
