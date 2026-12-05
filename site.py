@@ -96,7 +96,8 @@ APP_JS = """
         }
       });
     // A pro team carrying a line drops its nickname -- "Columbus Blue Jackets
-    // (-1.5)" to "Columbus (-1.5)" -- only where the two would otherwise take
+    // (-1.5)" to "Columbus (-1.5)", a club to its short name, "Brighton (+130
+    // ML)" -- only where the two would otherwise take
     // two lines: on a phone, where a long name wraps rather than being cut.
     // Measured against the name's own first line, so the font is the one on
     // screen. Without a line (it goes when the game ends) the name comes back.
@@ -109,12 +110,14 @@ APP_JS = """
         if (!phone || !cell || cell.offsetParent === null
             || !cell.querySelector('.s-spread')) { return; }
         var first = t.getClientRects()[0];
-        if (first && cell.getBoundingClientRect().height > first.height * 1.5) {
+        var tall = cell.getBoundingClientRect().height;
+        if (first && tall > first.height * 1.5) {
           t.textContent = t.dataset.short;
-          // On the narrowest phones even "Minnesota (-7.5)" is too wide, and
-          // with no space left to break at it runs into the record beside it
-          // instead of wrapping. Two clean lines beat an overlap.
-          if (cell.scrollWidth > cell.clientWidth + 1) { t.textContent = t.dataset.full; }
+          // On the narrowest phones -- 90px for "Brighton (+130 ML)" -- even
+          // the short form takes two lines. It stays if that is still fewer
+          // than the full name took ("Brighton & / Hove / Albion"), and goes
+          // back if it bought nothing.
+          if (cell.getBoundingClientRect().height >= tall) { t.textContent = t.dataset.full; }
         }
       });
   }
@@ -488,7 +491,7 @@ APP_JS = """
   function rivalInTrouble(row, scores, state, period, clock) {
     if (state !== 'in') { return false; }
     var spec = (row.dataset.rival || '').split(':');
-    if (spec.length !== 4) { return false; }
+    if (spec.length < 4) { return false; }
     var side = spec[0], other = side === 'home' ? 'away' : 'home';
     if (scores[side] == null || scores[other] == null) { return false; }
     var after = Number(spec[2]), limit = Number(spec[3]);
@@ -501,7 +504,9 @@ APP_JS = """
     }
     var mine = Number(scores[side]), theirs = Number(scores[other]);
     var result = mine === theirs ? 'D' : (mine > theirs ? 'W' : 'L');
-    return spec[1].indexOf(result) >= 0;
+    // Which colour: "due" (blue) where losing would be no upset -- in
+    // college, a rival not ranked above whoever is beating them.
+    return spec[1].indexOf(result) >= 0 ? (spec[4] || 'good') : false;
   }
 
   // "ATL leads series 1-0" -> "ATL 1-0"; "Series tied 1-1" -> "Tied 1-1".
@@ -624,10 +629,9 @@ APP_JS = """
       // wait for the final whistle. A finished derby comes first: whoever won,
       // a rival won, so nothing about that score is worth lighting up.
       mood: (state === 'post' && row.dataset.derby) ? 'bad'
-        : (upsetHappening(row, scores, state, reached)
-           || rivalInTrouble(row, scores, state, reached,
-                             (comp.status || {}).clock)) ? 'good'
-        : (state === 'post' ? moodFor(row, scores, settled) : '')
+        : upsetHappening(row, scores, state, reached) ? 'good'
+        : (rivalInTrouble(row, scores, state, reached, (comp.status || {}).clock)
+           || (state === 'post' ? moodFor(row, scores, settled) : ''))
     };
     if (row.dataset.reveal) {
       st.revealed = row.dataset.revealed === '1'

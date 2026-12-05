@@ -1336,14 +1336,64 @@ def outcome_colour(game, config):
     return ""
 
 
+def _is_college(game):
+    return "college" in ((game.get("_league") or {}).get("key") or "")
+
+
+def _rank_favoured(game):
+    """'home'/'away' -- the better-ranked side, or '' if neither is ranked.
+
+    A ranked side is favoured over an unranked one; between two ranked sides
+    the lower number. This, not the line, is what makes a college result an
+    upset: Notre Dame losing to TCU with neither in the poll is no upset,
+    whatever Vegas made of it.
+    """
+    ranks = {s: (game[s].get("rank") or 0) for s in ("home", "away")}
+    if not ranks["home"] and not ranks["away"]:
+        return ""
+    if not ranks["home"] or not ranks["away"]:
+        return "home" if ranks["home"] else "away"
+    if ranks["home"] == ranks["away"]:
+        return ""
+    return "home" if ranks["home"] < ranks["away"] else "away"
+
+
+def _rival_upset(game, side):
+    """Whether `side` losing would be an upset, in orange rather than blue.
+
+    College asks the poll: only a ranked side losing to an unranked or
+    lower-ranked one. Everywhere else the line answers, and an unpriced game
+    keeps its orange.
+    """
+    if _is_college(game):
+        return _rank_favoured(game) == side
+    favoured = _favoured_side(game)
+    return not favoured or favoured == side
+
+
+def _live_upset(game, side):
+    """`_rival_upset` for a rival in trouble mid-game: college only. Elsewhere
+    a rival trailing live stays orange whatever the line said."""
+    return _rival_upset(game, side) if _is_college(game) else True
+
+
 def _favoured_side(game):
     """'home'/'away' -- the side the line made favourite, or '' if unpriced.
+
+    College goes by rank instead -- see `_rank_favoured`.
 
     `_was_favoured` is the ledger's memory of it, written while the game was
     still to come. It answers last because a live line is better evidence
     than a remembered one, and first among the finished, where ESPN has
     deleted the odds and there is nothing else left.
     """
+    if _is_college(game):
+        return _rank_favoured(game)
+    return line_favoured(game)
+
+
+def line_favoured(game):
+    """The side the line made favourite, whatever the sport -- the ledger's."""
     for key in ("spread_side", "spread_proxy_side", "_was_favoured"):
         side = game.get(key)
         if side in ("home", "away"):
@@ -1376,12 +1426,12 @@ def _as_expected(game, config, colour):
     An unpriced game has no expectation to measure against and keeps whatever
     colour it had.
     """
+    if colour == "good":
+        beaten = _good_side(game, config)
+        return "due" if beaten and not _rival_upset(game, beaten) else colour
     favoured = _favoured_side(game)
     if not favoured:
         return colour
-    if colour == "good":
-        beaten = _good_side(game, config)
-        return "due" if beaten and beaten != favoured else colour
     if not colour:
         mine = game.get("my_side")
         if mine and mine == favoured and _outcome_of(game, mine) == "win":
@@ -1416,7 +1466,7 @@ def outcome_watch(game, config):
             letters = "".join(o[0].upper() for o in (rule.get("on") or []))
             if letters:
                 mood = key
-                if key == "good" and favoured and side != favoured:
+                if key == "good" and not _rival_upset(game, side):
                     mood = "due"       # beaten by the side that should win
                 out.append((mood, side, letters))
     # His own, winning the game he was favoured to win. No rule says this --
@@ -1505,9 +1555,12 @@ def rival_live_watch(game, config):
         letters = "".join(o[0].upper() for o in (rule.get("on") or []))
         if not letters:
             continue
-        return "%s:%s:%d:%d" % (named[0], letters, rule.get("after_period") or 0,
-                                rule.get("after_clock") if rule.get("after_clock")
-                                is not None else -1)
+        # A fifth field, the colour: orange only where the rival losing would
+        # be an upset -- in college, by the poll. Otherwise blue.
+        return "%s:%s:%d:%d:%s" % (named[0], letters, rule.get("after_period") or 0,
+                                   rule.get("after_clock") if rule.get("after_clock")
+                                   is not None else -1,
+                                   "good" if _live_upset(game, named[0]) else "due")
     return ""
 
 
@@ -1521,8 +1574,9 @@ def score_highlight(game, config, favourite):
         return "good"
     # After the rules above, not instead of them: a rival in trouble reaches
     # games the ranking test ignores entirely.
-    if rival_live_hits(game, config):
-        return "good"
+    trouble = rival_live_hits(game, config)
+    if trouble:
+        return "good" if _live_upset(game, trouble) else "due"
     return _as_expected(game, config, outcome_colour(game, config))
 
 
