@@ -425,7 +425,7 @@ def collect(config, day, tz, only=None, lurkers=False, brackets=None,
             # Who the line favoured, remembered from while it still existed.
             # Written only before kickoff, and never written over: afterwards
             # ESPN has deleted the odds and the live game knows nothing.
-            favoured = (filters._favoured_side(game)
+            favoured = (filters.line_favoured(game)
                         if (game.get("state") or "") == "pre" else "")
             keep_fav = favoured or was.get("fav") or ""
             if keep_fav:

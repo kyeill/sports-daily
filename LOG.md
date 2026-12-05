@@ -1,3 +1,25 @@
+## 2026-12-05 — college upsets go by the poll, not the line
+
+Notre Dame trailing TCU at the half lit orange. Neither team is ranked, so
+it is no upset, and he wants that blue. Two things made it orange: the live
+"rival in trouble" rule coloured any rival trailing orange whatever the
+ranks, and the finished colours asked the line who was favoured.
+
+College now asks the poll for both. A rival losing is **orange** only when
+it is ranked and the side beating it is unranked or ranked lower; otherwise
+**blue**, including when neither is ranked. A college team of his own goes
+blue for a win only when it was the better-ranked side. The live rule carries
+the colour as a fifth field (`side:LD:period:clock:good|due`), and a page
+built before this, with four fields, still reads as orange.
+
+Pro and soccer unchanged: the line decides finished colours, and a rival
+trailing live stays orange. The ledger still records the line's favourite
+(`line_favoured`), so nothing it remembers changes meaning.
+
+Checked: nine built cases (ND unranked / #10 / #20 vs #5, live and final,
+priced and unpriced; Arsenal both ways, live and final) and the live script
+in a browser with ESPN faked: ND 32-38 at the half reads blue, 40-30 plain.
+
 ## 2026-12-05 — soccer clubs shorten too when the line would wrap
 
 "Brighton & Hove Albion (+130 ML)" and "New England Revolution (+150 ML)"

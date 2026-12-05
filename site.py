@@ -491,7 +491,7 @@ APP_JS = """
   function rivalInTrouble(row, scores, state, period, clock) {
     if (state !== 'in') { return false; }
     var spec = (row.dataset.rival || '').split(':');
-    if (spec.length !== 4) { return false; }
+    if (spec.length < 4) { return false; }
     var side = spec[0], other = side === 'home' ? 'away' : 'home';
     if (scores[side] == null || scores[other] == null) { return false; }
     var after = Number(spec[2]), limit = Number(spec[3]);
@@ -504,7 +504,9 @@ APP_JS = """
     }
     var mine = Number(scores[side]), theirs = Number(scores[other]);
     var result = mine === theirs ? 'D' : (mine > theirs ? 'W' : 'L');
-    return spec[1].indexOf(result) >= 0;
+    // Which colour: "due" (blue) where losing would be no upset -- in
+    // college, a rival not ranked above whoever is beating them.
+    return spec[1].indexOf(result) >= 0 ? (spec[4] || 'good') : false;
   }
 
   // "ATL leads series 1-0" -> "ATL 1-0"; "Series tied 1-1" -> "Tied 1-1".
@@ -627,10 +629,9 @@ APP_JS = """
       // wait for the final whistle. A finished derby comes first: whoever won,
       // a rival won, so nothing about that score is worth lighting up.
       mood: (state === 'post' && row.dataset.derby) ? 'bad'
-        : (upsetHappening(row, scores, state, reached)
-           || rivalInTrouble(row, scores, state, reached,
-                             (comp.status || {}).clock)) ? 'good'
-        : (state === 'post' ? moodFor(row, scores, settled) : '')
+        : upsetHappening(row, scores, state, reached) ? 'good'
+        : (rivalInTrouble(row, scores, state, reached, (comp.status || {}).clock)
+           || (state === 'post' ? moodFor(row, scores, settled) : ''))
     };
     if (row.dataset.reveal) {
       st.revealed = row.dataset.revealed === '1'
