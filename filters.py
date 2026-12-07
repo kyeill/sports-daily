@@ -3130,6 +3130,10 @@ def _unsponsored(label, config):
     # "...National Championship Presented by AT&T" is the same noise with a
     # preposition in front of it.
     label = re.split(r"\s+presented by\s+", label, maxsplit=1, flags=re.I)[0]
+    # "CFP Semifinal at the Sugar Bowl" is a sentence; the bowl is an aside
+    # and reads as one. And a round does not need the word Game after it.
+    label = re.sub(r"\s+at the\s+(.+)$", r" (\1)", label.strip())
+    label = re.sub(r"\s+Game$", "", label)
     return label.strip()
 
 

@@ -1,3 +1,21 @@
+## 2026-12-07 — the playoff rounds, said shorter
+
+`CFP First Round Game` is `CFP First Round` — a round does not need the word
+Game after it. And a bowl hosting a playoff round is an aside rather than a
+sentence: `CFP Semifinal at the Allstate Sugar Bowl` reads **CFP Semifinal
+(Sugar Bowl)**, with the sponsor already gone from the step before.
+
+The quarter-finals come out as `CFP Quarterfinal (Peach Bowl)`, `(Cotton Bowl
+Classic)`, `(Rose Bowl)` and `(Fiesta Bowl)`.
+
+The same byte trap as this morning, twice more. A `` and then a ``
+written through a patch script arrived in the file as the control characters
+they name — 0x08 and 0x01 — so the first regex matched nothing and the second
+replaced the bowl's name with an empty string, printing `CFP Semifinal ()`.
+Both look like escapes in a traceback and neither is one. Patch scripts that
+carry regexes should use raw strings end to end, which is what the file holds
+now.
+
 ## 2026-12-07 — a playoff game, the bowls' sponsors, and MLS off by a round
 
 Three of his, all small, one of them a real hole.

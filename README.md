@@ -516,6 +516,11 @@ wherever the name sits, so `CFP Quarterfinal at the Chick-fil-A Peach Bowl`
 reads `at the Peach Bowl`, and a trailing "Presented by" goes with it. 32 of
 46 postseason titles are trimmed.
 
+The playoff rounds are reshaped with it: a bowl hosting one becomes an aside
+rather than a sentence -- `CFP Semifinal (Sugar Bowl)`, `CFP Quarterfinal
+(Peach Bowl)` -- and a round does not need the word Game after it, so the
+first round is `CFP First Round`.
+
 ## The colour stripe
 
 **Black is never printed.** A colour with no hue left in it -- black, or a
