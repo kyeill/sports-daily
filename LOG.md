@@ -1,3 +1,24 @@
+## 2026-12-07 — the Cotton Bowl, and a final that says where it is
+
+`CFP Quarterfinal (Cotton Bowl Classic)` was 38 characters against a line that
+holds about 33. Inside brackets after a round name the Classic earns nothing,
+so it is the **Cotton Bowl**, and the four quarter-finals now sit at 28 to 30.
+
+**A final says where it is.** `CFP National Championship (Las Vegas)`. Only on
+neutral ground — a home team's own stadium is not news — only where the title
+carries no bracket already, since a semi-final names its bowl instead, and
+only where it fits.
+
+That last clause earned itself immediately. The NCAA hockey championship is
+**39 characters before anything is added**, and "(Washington)" took it to 52
+on a line with room for a third of that. `ROUND_WIDTH` caps it at 40, so the
+hockey keeps its title and loses the town, and the one title a year that
+wanted this gets it.
+
+Third time today for the escape trap, and the last: `` through a patch
+script arrived as 0x08 again, so the test for "championship or final" matched
+nothing and the location never appeared. Raw strings end to end from here.
+
 ## 2026-12-07 — the playoff rounds, said shorter
 
 `CFP First Round Game` is `CFP First Round` — a round does not need the word

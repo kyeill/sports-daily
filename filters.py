@@ -2550,6 +2550,11 @@ UNDECIDED = ("tbd", "tba", "")
 # team still winning, and nobody wants to read "Eleventh Place".
 DRAW_SHAPES = {4: 2, 8: 3, 16: 4}
 
+# What a round's name may grow to before it stops being worth the room. The
+# detail line has about 172px on a phone, which is a little over thirty
+# characters; this is the slack beyond that a once-a-year title may take.
+ROUND_WIDTH = 40
+
 # What to call a round by how many are left after it, the final included.
 ROUND_BY_DEPTH = {1: "Final", 2: "Semis", 3: "Qtrs", 4: "First"}
 
@@ -3134,6 +3139,9 @@ def _unsponsored(label, config):
     # and reads as one. And a round does not need the word Game after it.
     label = re.sub(r"\s+at the\s+(.+)$", r" (\1)", label.strip())
     label = re.sub(r"\s+Game$", "", label)
+    # The Cotton Bowl Classic is the Cotton Bowl once it is in brackets after
+    # a round name, and those four characters are the ones that wrap a phone.
+    label = re.sub(r"\bBowl Classic\b", "Bowl", label)
     return label.strip()
 
 
@@ -3167,6 +3175,21 @@ def round_label(game, config=None, league=None):
             break
     if config:
         label = _unsponsored(_spell_out(label, config), config)
+        # A final is somewhere, and the somewhere is the other half of what
+        # it is: "CFP National Championship (Las Vegas)". Only when the title
+        # has no bracket already -- a semi-final names its bowl instead -- and
+        # only on neutral ground, where the venue is news rather than a team's
+        # own address.
+        if (game.get("neutral") and "(" not in label
+                and re.search(r"\bchampionship\b|\bfinal$", label, re.I)):
+            town = _where(game, config)
+            longer = "%s (%s)" % (label, town)
+            # Only where it fits. The NCAA hockey championship already runs to
+            # 39 characters before anything is added to it, and "(Washington)"
+            # takes it to 52 on a line that has about 33.
+            if (town and town.lower() not in label.lower()
+                    and len(longer) <= ROUND_WIDTH):
+                label = longer
 
     leg = leg_of(game)
     if label and leg:

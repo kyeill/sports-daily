@@ -519,7 +519,14 @@ reads `at the Peach Bowl`, and a trailing "Presented by" goes with it. 32 of
 The playoff rounds are reshaped with it: a bowl hosting one becomes an aside
 rather than a sentence -- `CFP Semifinal (Sugar Bowl)`, `CFP Quarterfinal
 (Peach Bowl)` -- and a round does not need the word Game after it, so the
-first round is `CFP First Round`.
+first round is `CFP First Round`. The Cotton Bowl Classic is the Cotton Bowl
+once it is inside brackets.
+
+**A final says where it is**: `CFP National Championship (Las Vegas)`. Only on
+neutral ground, only where the title carries no bracket already -- a
+semi-final names its bowl instead -- and only where the result stays inside
+`ROUND_WIDTH`. The NCAA hockey championship runs to 39 characters before
+anything is added, so it keeps its title and loses the town.
 
 ## The colour stripe
 
