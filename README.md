@@ -500,6 +500,22 @@ back to that memory, which is all a finished game has.
 It knows nothing about games played before it started remembering, so blue
 fills in from here rather than appearing on the archive.
 
+## Bowls and brackets
+
+**A bracket game is never a blowout.** `is_blowout` returns early on anything
+flagged postseason: Texas were twenty and a half over Boise State in the first
+round of the College Football Playoff, which is a fact about the season rather
+than a reason to leave it off the page. It was the only postseason game the
+rule had ever taken.
+
+**Sponsors come off a bowl's name.** `bowl_sponsors` is a list rather than a
+rule, because the sponsor is sometimes the whole name -- the Pop-Tarts Bowl,
+the Duke's Mayo Bowl and the ReliaQuest Bowl are not on it, and neither is
+68 Ventures, which would leave the Mobile game called "Bowl". It strips
+wherever the name sits, so `CFP Quarterfinal at the Chick-fil-A Peach Bowl`
+reads `at the Peach Bowl`, and a trailing "Presented by" goes with it. 32 of
+46 postseason titles are trimmed.
+
 ## The colour stripe
 
 **Black is never printed.** A colour with no hue left in it -- black, or a

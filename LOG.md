@@ -1,3 +1,40 @@
+## 2026-12-07 — a playoff game, the bowls' sponsors, and MLS off by a round
+
+Three of his, all small, one of them a real hole.
+
+**Texas against Boise State was missing from 19 December.** The College
+Football Playoff first round, and the blowout rule had taken it: Texas by
+twenty and a half against a limit of fourteen, Boise State being outside the
+Power Four. `is_blowout` now returns early on anything postseason — a bracket
+game is on the page because it is the bracket. It was the only postseason game
+the rule had ever dropped, so nothing else moved.
+
+**Sponsors come off the bowls.** `bowl_sponsors` strips them wherever they
+sit: the Union Home Mortgage Gasparilla Bowl is the Gasparilla Bowl, the CURE
+Auto Insurance Boca Raton Bowl is the Boca Raton Bowl, and `CFP Quarterfinal
+at the Chick-fil-A Peach Bowl` is at the Peach Bowl. A trailing "Presented by"
+goes too. **32 of 46 titles trimmed.**
+
+A list rather than a rule, because the sponsor is sometimes the whole name.
+Pop-Tarts, Duke's Mayo and ReliaQuest are not on it — and neither is 68
+Ventures, which the first pass did strip and left the Mobile game called
+"Bowl".
+
+**MLS was reading a conference final as the final.** ESPN files New England
+against Charlotte as `eastern-conference-playoffs---final`, and the override
+turned that into "MLS Playoffs Final", which is the Cup. `round_overrides`
+matches the first pattern that fits, so two narrower ones go in front of the
+catch-all: a conference final is the **MLS Conference Final** and the round
+before it the **MLS Conference Semifinals**. Wild Card and Round One still
+fall through to the general pattern, and the Cup keeps its own.
+
+Lost an hour to a backspace. The patch that wrote `_unsponsored` put a literal
+0x08 where `` was meant, so every pattern demanded a backspace character
+before the sponsor's name and nothing ever matched — while the same regex
+typed at a prompt worked perfectly. `inspect.getsource` prints it as ``,
+which reads exactly like the escape it is not. Worth knowing the shape of it:
+a regex that cannot possibly fail, failing silently.
+
 ## 2026-12-05 — college upsets go by the poll, not the line
 
 Notre Dame trailing TCU at the half lit orange. Neither team is ranked, so

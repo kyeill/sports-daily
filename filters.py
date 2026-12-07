@@ -1611,6 +1611,12 @@ def is_blowout(game, league):
     rule is about forecasts. Torvik's projection survives a played game and
     says what was expected of it, so that is what answers here.
     """
+    # A bracket game is on the page because it is the bracket. Texas were
+    # twenty and a half over Boise State in the first round of the College
+    # Football Playoff, which is a fact about the season rather than a reason
+    # to leave it off.
+    if game.get("postseason"):
+        return False
     limit = _spread_limit(game, league)
     if not limit:
         return False
@@ -3108,6 +3114,25 @@ def fbs_team_ids(league):
     return ids
 
 
+def _unsponsored(label, config):
+    """"Union Home Mortgage Gasparilla Bowl" -> "Gasparilla Bowl".
+
+    A list rather than a rule, because the sponsor is sometimes the whole
+    name: nobody calls the Pop-Tarts Bowl anything else, and the Cure Bowl
+    is a charity, not a brand bolted on the front. `bowl_sponsors` names the
+    ones to take off, wherever they sit -- in front of a bowl, or inside a
+    playoff title, where "at the Chick-fil-A Peach Bowl" is a mouthful for a
+    row that has two team names to fit as well.
+    """
+    for name in config.get("bowl_sponsors") or []:
+        pattern = re.compile(r"(?:^|(?<=\s))%s\s+" % re.escape(name), re.I)
+        label = pattern.sub("", label, count=1)
+    # "...National Championship Presented by AT&T" is the same noise with a
+    # preposition in front of it.
+    label = re.split(r"\s+presented by\s+", label, maxsplit=1, flags=re.I)[0]
+    return label.strip()
+
+
 def _spell_out(label, config):
     """Numerals and league shorthand written the way people say them."""
     for short, full in (config.get("round_spellings") or {}).items():
@@ -3137,7 +3162,7 @@ def round_label(game, config=None, league=None):
             label = wording.replace("{round}", label)
             break
     if config:
-        label = _spell_out(label, config)
+        label = _unsponsored(_spell_out(label, config), config)
 
     leg = leg_of(game)
     if label and leg:
