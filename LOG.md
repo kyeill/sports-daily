@@ -1,3 +1,20 @@
+## 2026-12-07 — Frozen Four, then National Championship
+
+The two longest titles on the page were the NCAA hockey ones: 44 characters
+for `NCAA Men's Hockey Championship - Frozen Four` and 39 for `NCAA Men's
+Hockey National Championship`, against a line that holds about 33. His
+wording, two entries in `round_spellings`:
+
+    Frozen Four                            (11)
+    National Championship (Washington)     (34)
+
+The final picks the town up on its own, now that it fits inside
+`ROUND_WIDTH`. Nothing else in the hockey changed.
+
+Worth noting what the shortening costs: `National Championship` does not say
+which sport, and these rows sit in National, which mixes all of them. `Frozen
+Four` says it by itself; the final leans on the two team names beside it.
+
 ## 2026-12-07 — the Cotton Bowl, and a final that says where it is
 
 `CFP Quarterfinal (Cotton Bowl Classic)` was 38 characters against a line that
