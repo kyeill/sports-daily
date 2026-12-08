@@ -548,10 +548,17 @@ at 7-2 and the field read 0.5, while Michigan at 3-6 read 1.5 against a true
 four. So the conference records are ordered and the gap counted from the
 leader, half the sum of the two differences, as everyone else counts it.
 
-Empty until a conference has played: in November eighteen teams at 0-0 are all
-tied first, which says nothing, so the record stands until the table means
-something. The gap is a desktop thing, like the soccer one -- a phone shows
-`14th` and no more.
+**No minimum number of games played.** Asked directly -- hold the standing
+back until a side has a few conference games under it? -- his answer was no:
+*"always show for all conference CBB games"*. So a December side at 0-0 in the
+conference reads `t-9th (0-0, 0.5 GB)`, and before a conference's first game
+the whole field reads `t-1st (0-0, 0.0 GB)`. Thin, but true, and it does not
+change what the column means from one week to the next. There was a guard
+suppressing an all-0-0 conference; it is gone. **Do not put it back without
+asking him.**
+
+The gap is a desktop thing, like the soccer one -- a phone shows `14th` and no
+more.
 
 ### Hockey's table is read, not computed
 

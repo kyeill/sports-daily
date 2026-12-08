@@ -502,8 +502,11 @@ def _conference_standings(league):
     not that: Indiana led the Big Ten at 7-2 and the field read 0.5, while
     Michigan at 3-6 read 1.5 against a true four games back.
 
-    Empty until a conference has actually played. In November every team is
-    0-0 and a table of eighteen clubs all tied first says nothing.
+    Shown for every conference game, however early -- his call, 2026-12-08,
+    asked directly: "always show for all conference CBB games". So a December
+    side at 0-0 in the conference reads `t-9th (0-0, 0.5 GB)` rather than
+    falling back to its overall record, and before the conference's first game
+    the whole field reads `t-1st (0-0, 0.0 GB)`, which is true if thin.
     """
     key = ("conference-standing", league["key"])
     if key not in _place_cache:
@@ -514,8 +517,6 @@ def _conference_standings(league):
                 groups[row["conference"]].append((row, record))
         out = {}
         for conference, rows in groups.items():
-            if not any(w + l for _, (w, l) in rows):
-                continue                      # nobody has played in it yet
             ordered = sorted(rows, key=lambda r: -_pct(r[1]))
             leader = ordered[0][1]
             for row, record in ordered:
