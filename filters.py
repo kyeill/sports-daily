@@ -566,7 +566,18 @@ def stamp_details(game, league, config):
         elif mode == "division_place":
             side["detail"] = _division_places(league).get((side.get("name") or "").lower(), "")
         elif mode == "table_place":
-            side["detail"] = _table_places(league).get((side.get("name") or "").lower(), "")
+            # Only in the phase that has a table. UEFA runs a league phase and
+            # then a bracket, and a place in the first means nothing in the
+            # second -- a club that finished 24th is not 24th of anything once
+            # it is in the last sixteen. Leagues with no `table_place_rounds`
+            # have one phase all season and are unaffected.
+            wanted = league.get("table_place_rounds")
+            current = (game.get("round") or "").lower()
+            if wanted and not any(fnmatch.fnmatch(current, r.lower()) for r in wanted):
+                side["detail"] = ""
+            else:
+                side["detail"] = _table_places(league).get(
+                    (side.get("name") or "").lower(), "")
         elif mode == "none":
             side["detail"] = ""
         else:

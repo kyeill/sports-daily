@@ -389,6 +389,14 @@ or league **by record** -- `table_place`
 for the Premier League and MLS ("3rd"), and `none` for every other soccer
 competition, where a cup has no table to place anyone in.
 
+**The UEFA league phases carry a place too.** All three publish a single
+36-club table, read the same way the Premier League's is, so a Champions
+League row says `Arsenal (7th) vs Real Madrid (1st)`. `table_place_rounds`
+holds it to the phase that has a table: ESPN files the league phase as
+`league-phase` and the rounds after it by name, so the place stops on its own
+in February rather than claiming a club is 24th of a bracket. A league with no
+`table_place_rounds` has one phase all season and is untouched by it.
+
 **A table place is shared when clubs are level on points** -- "t-13th" for
 both, and the next club down is 15th, not 14th. ESPN's own rank breaks every
 tie on goal difference; the points are counted here instead, because being

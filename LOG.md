@@ -1,3 +1,27 @@
+## 2026-12-08 — the European league phases get their table place
+
+He asked for this and I answered the feasibility rather than building it, so
+he went looking for places that were never there. Built now.
+
+All three competitions publish exactly what the Premier League does: one
+table, 36 clubs, points apiece. `soccer_groups` reads them with no change, so
+tomorrow's Champions League says **Arsenal (7th) vs Real Madrid (1st)** and
+**Liverpool (t-3rd) vs Porto (t-21st)**, ties shared the same way.
+
+**`table_place_rounds` is the new part.** A league phase has a table and a
+bracket does not, and a club that finished 24th is not 24th of anything once
+it is in the last sixteen. ESPN files the first as `league-phase` and the
+rounds after it by name, so naming the one phase that counts makes the place
+stop by itself in February. A league without the key — the Premier League,
+MLS — has one phase all season and is untouched, which is why the key exists
+rather than reusing `promote_rounds`: that would have taken the places off
+MLS's playoff rows as a side effect of a question about Europe.
+
+Matching is all but complete: 252 of 252 sides in the Champions League, 252 of
+252 in the Europa League, 213 of 216 in the Conference League. The three are
+one club, **CSU Craiova**, which the standings file under another name. A
+blank is the right failure there — better than a confident wrong number.
+
 ## 2026-12-07 — Frozen Four, then National Championship
 
 The two longest titles on the page were the NCAA hockey ones: 44 characters

@@ -938,7 +938,11 @@
           }
         ]
       },
-      "team_detail": "none",
+      "team_detail": "table_place",
+      "_table_place_rounds_comment": "The league phase has a table; the knockouts do not. ESPN files the first as `league-phase` and the rounds after it by name, so the place stops on its own in February.",
+      "table_place_rounds": [
+        "league-phase"
+      ],
       "highlight_all": true,
       "tint_prefer_clubs_from": "soccer/eng.1",
       "tint_grey_unless": [],
@@ -1024,7 +1028,11 @@
           }
         ]
       },
-      "team_detail": "none",
+      "team_detail": "table_place",
+      "_table_place_rounds_comment": "The league phase has a table; the knockouts do not. ESPN files the first as `league-phase` and the rounds after it by name, so the place stops on its own in February.",
+      "table_place_rounds": [
+        "league-phase"
+      ],
       "highlight_all": true,
       "tint_prefer_clubs_from": "soccer/eng.1",
       "tint_grey_unless": [],
@@ -1110,7 +1118,11 @@
           }
         ]
       },
-      "team_detail": "none",
+      "team_detail": "table_place",
+      "_table_place_rounds_comment": "The league phase has a table; the knockouts do not. ESPN files the first as `league-phase` and the rounds after it by name, so the place stops on its own in February.",
+      "table_place_rounds": [
+        "league-phase"
+      ],
       "highlight_all": true,
       "tint_prefer_clubs_from": "soccer/eng.1",
       "tint_grey_unless": [],
