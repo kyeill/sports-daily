@@ -548,9 +548,41 @@ tied first, which says nothing, so the record stands until the table means
 something. The gap is a desktop thing, like the soccer one -- a phone shows
 `14th` and no more.
 
-**Hockey is not here, and cannot be.** ESPN carries no conference record and
-no conference points for college hockey: 0 of its 62 rows have either. Big Ten
-hockey would need the table derived from results.
+### Hockey's table is read, not computed
+
+ESPN cannot supply it and cannot be made to. It carries no conference record
+and no conference points for college hockey -- 0 of its 62 standings rows have
+either -- and **its fixture list is short of the games needed to derive one**:
+of the 28 Big Ten conference games played by 8 December 2026 it held 23,
+missing games for Wisconsin (8 of 10), Notre Dame (7 of 10), Penn State (5 of
+8) and Minnesota (4 of 6), with no fetch failures. A table computed from it
+would have been wrong for four of the seven teams, quietly.
+
+So `collegehockey.py` reads the table from College Hockey Inc, which prints
+the conference record, the points and the columns that produce them, and
+states its rule: 3 for a regulation win, 2 for an overtime or shootout win, 1
+for an overtime or shootout loss, 0 for a regulation loss. Its figures agree
+exactly with bigten.org and College Hockey News. Nothing is computed from
+them, so there is no arithmetic here to be wrong.
+
+Hockey counts the gap in **points** back, not games:
+
+    Michigan        3rd (4-4-0, 13 PB)      a conference game
+    Wisconsin       1st (8-1-1)             the leader, so no gap
+    Cornell         6-5-0                   non-conference
+
+Three ways to fail, in order, and none of them guesses. A scrape that does not
+parse returns nothing; the build then reads the table it wrote into
+`output/history/tables.json` (refreshed every build the scrape works, and
+committed, so a runner that cannot reach the site still has one); and a build
+with neither shows the overall record, which is what the page showed before
+any of this existed.
+
+The lookup is on the **exact** short name, never a substring. ESPN's `short`
+matches the scraped name for all seven sides, and substring matching would
+hand Michigan's row to Michigan Tech, Western Michigan and Northern Michigan,
+and Minnesota's to Duluth and Minnesota State -- all of whom play in this same
+sport, on this same page.
 
 ## Bowls and brackets
 
@@ -1221,6 +1253,7 @@ today's standings, so a backdated run shows a race that reflects now, not then.
 | `espn.py` | fetch + disk cache + normalize one league-day into game dicts |
 | `filters.py` | tier assignment, keep/drop rules, network display |
 | `race.py` | derives the playoff-race half of the watchlist from standings |
+| `collegehockey.py` | the Big Ten hockey table, scraped -- ESPN has not got it |
 | `render.py` | the HTML page (light/dark aware, no external assets) |
 | `config.json` | sheet id, league list, network names — rarely touched |
 | `make_template.py` | regenerates `sports-daily-control.xlsx` |
@@ -1231,6 +1264,13 @@ today's standings, so a backdated run shows a race that reflects now, not then.
 
 ## Traps — each one cost a debugging pass
 
+- **A patch script that writes Python must use raw strings.** Writing a
+  regex through an ordinary string in a generator script turns `` into a
+  literal 0x08 byte and `` into 0x01 before the file is even saved. The
+  result looks right in an editor and silently matches nothing -- four
+  separate passes went to this in one day, the last one a table selector
+  that read `"PTS"` on screen and `0x08 PTS 0x08` on disk. `cat -v`
+  exposes it; a substring test avoids needing the escape at all.
 - **Do not set a browser-style `User-Agent`.** ESPN returns **403** for
   `Mozilla/5.0 ...` from a non-browser client, but serves the `requests`
   default fine. `espn.py` sends only `Accept: application/json`.

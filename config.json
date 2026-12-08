@@ -575,7 +575,11 @@
           }
         ]
       },
-      "team_detail": "record",
+      "team_detail": "conference_standing",
+      "standing_conferences": ["Big Ten"],
+      "standing_conference": "Big Ten",
+      "standing_source": "collegehockeyinc",
+      "standing_unit": "PB",
       "highlight_teams": [
         "Cornell Big Red"
       ],

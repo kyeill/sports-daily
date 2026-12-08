@@ -15,6 +15,7 @@ import fnmatch
 import re
 import unicodedata
 
+import collegehockey
 import espn
 import sheets
 
@@ -526,6 +527,49 @@ def _conference_standings(league):
     return _place_cache[key]
 
 
+def _standing_row(table, side, scraped):
+    """A side's row, matched by exact name -- never by substring.
+
+    The scraped table prints the short name, which is what ESPN calls
+    `short` for all seven Big Ten sides. Matching on a substring instead
+    would hand Michigan's row to Michigan Tech, Western Michigan and
+    Northern Michigan, and Minnesota's to Duluth and Minnesota State, all of
+    whom play in the same sport on the same page.
+    """
+    names = (side.get("short"), side.get("name")) if scraped else (side.get("name"),)
+    for name in names:
+        row = table.get((name or "").lower())
+        if row:
+            return row
+    return None
+
+
+def _scraped_standings(league):
+    """{team: (conference, place, record, points back)} from outside ESPN.
+
+    College hockey only, and read rather than derived -- see collegehockey.py
+    for the proof that ESPN can supply neither the table nor the games to
+    build one. Empty when the scrape fails, which sends the caller to the
+    snapshot and then to the record.
+    """
+    key = ("scraped-standing", league["key"])
+    if key not in _place_cache:
+        out = {}
+        if league.get("standing_source") == "collegehockeyinc":
+            rows = collegehockey.table()
+            leader = max([r["points"] for r in rows] or [0])
+            for row in rows:
+                place, level = row["place"]
+                back = leader - row["points"]
+                out[row["team"].lower()] = (
+                    league.get("standing_conference", ""),
+                    ("t-%s" if level else "%s") % _ordinal(place),
+                    row["record"],
+                    "%d" % back if back else "")
+        _place_cache[key] = out
+    return _place_cache[key]
+
+
 def _pct(record):
     played = record[0] + record[1]
     return record[0] / float(played) if played else 0.0
@@ -661,17 +705,26 @@ def stamp_details(game, league, config):
             # is one the standings will move. His own words: a non-conference
             # game does not touch the Big Ten table, so the record is the
             # more honest thing to print beside it.
-            table = _conference_standings(league)
+            # Hockey's table is scraped, because ESPN has not got it. A
+            # failed scrape falls to the last table written down, and a
+            # build with neither shows the record -- never a guess.
+            scraped = bool(league.get("standing_source"))
+            if scraped:
+                table = (_scraped_standings(league)
+                         or league.get("_locked_standings") or {})
+            else:
+                table = _conference_standings(league)
             wanted = league.get("standing_conferences") or []
-            rows = [table.get((t.get("name") or "").lower())
+            rows = [_standing_row(table, t, scraped)
                     for t in (game["home"], game["away"])]
             shared = (rows[0] and rows[1] and rows[0][0] == rows[1][0]
                       and any(w.lower() in rows[0][0].lower() for w in wanted))
-            here = table.get((side.get("name") or "").lower())
+            here = _standing_row(table, side, scraped)
             if shared and here:
                 _, place, record, back = here
                 side["detail"] = "%s (%s%s)" % (
-                    place, record, ", %s GB" % back if back else "")
+                    place, record, ", %s %s" % (
+                        back, league.get("standing_unit", "GB")) if back else "")
                 side["detail_short"] = place
             else:
                 side["detail"] = side.get("record") or ""

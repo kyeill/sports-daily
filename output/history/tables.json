@@ -1,4 +1,51 @@
 {
+ "mens-college-hockey": {
+  "captured": "2026-12-08",
+  "standings": {
+   "michigan": [
+    "Big Ten",
+    "3rd",
+    "4-4-0",
+    "13"
+   ],
+   "michigan state": [
+    "Big Ten",
+    "t-4th",
+    "3-2-1",
+    "16"
+   ],
+   "minnesota": [
+    "Big Ten",
+    "t-6th",
+    "1-3-2",
+    "21"
+   ],
+   "notre dame": [
+    "Big Ten",
+    "2nd",
+    "7-2-1",
+    "4"
+   ],
+   "ohio state": [
+    "Big Ten",
+    "t-4th",
+    "2-6-0",
+    "16"
+   ],
+   "penn state": [
+    "Big Ten",
+    "t-6th",
+    "0-7-1",
+    "21"
+   ],
+   "wisconsin": [
+    "Big Ten",
+    "1st",
+    "8-1-1",
+    ""
+   ]
+  }
+ },
  "ucl": {
   "captured": "2026-12-08",
   "places": {

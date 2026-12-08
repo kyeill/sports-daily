@@ -287,6 +287,16 @@ def keep_table(tables, league, games, today):
     the last state before the knockouts -- the finishing order, which is the
     seeding, which is what a knockout row wants to show.
     """
+    # A scraped table is written down every build it reads, so a later build
+    # whose scrape fails still has yesterday's rather than nothing. College
+    # hockey is the only one: ESPN cannot supply that table at all.
+    if league.get("standing_source"):
+        rows = filters._scraped_standings(league)
+        if rows:
+            entry = tables.setdefault(league["key"], {})
+            entry["captured"] = today.isoformat()
+            entry["standings"] = {name: list(row) for name, row in rows.items()}
+
     rounds = league.get("table_place_rounds")
     if not rounds:
         return
@@ -297,7 +307,9 @@ def keep_table(tables, league, games, today):
     places = {name: place
               for name, (place, _) in filters._table_places(league).items()}
     if places:
-        tables[league["key"]] = {"captured": today.isoformat(), "places": places}
+        entry = tables.setdefault(league["key"], {})
+        entry["captured"] = today.isoformat()
+        entry["places"] = places
 
 
 def _entry(value):
@@ -412,6 +424,10 @@ def collect(config, day, tz, only=None, lurkers=False, brackets=None,
             stored = (tables.get(league["key"]) or {}).get("places")
             if stored:
                 league["_locked_table"] = stored
+            written = (tables.get(league["key"]) or {}).get("standings")
+            if written:
+                league["_locked_standings"] = {
+                    name: tuple(row) for name, row in written.items()}
         # What the line said before kickoff, read back from the ledger. ESPN
         # deletes the odds the moment a game ends, so without this a finished
         # row has no idea whether its result was the expected one.
