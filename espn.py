@@ -144,6 +144,12 @@ def standings(league, max_age_min=180):
                 "ties": _int(stats.get("ties")),
                 "games_behind": stats.get("gamesBehind") or "",
                 "points": _int(stats.get("points")),
+                # The record inside the conference, which is the one college
+                # standings are ordered by. ESPN's own `gamesBehind` is not
+                # games behind the leader -- Indiana led the Big Ten at 7-2
+                # and it read 0.5 -- so the gap is worked out from this.
+                "conf_record": stats.get("vs. Conf.") or "",
+                "overall": stats.get("overall") or "",
             })
         for child in node.get("children") or []:
             # depth 1 is the conference, depth 2 the division

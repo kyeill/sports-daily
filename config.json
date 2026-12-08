@@ -270,6 +270,11 @@
     },
     {
       "key": "college-football",
+      "_team_detail_comment": "Where a Big Ten side stands in the Big Ten, but only in a game the Big Ten standings will move. A non-conference game shows the overall record, because it does not touch the table.",
+      "team_detail": "conference_standing",
+      "standing_conferences": [
+        "Big Ten"
+      ],
       "path": "football/college-football",
       "label": "College Football",
       "sport": "Football",
@@ -332,7 +337,6 @@
         "power_conferences_both": true,
         "postseason_top_division_only": true
       },
-      "team_detail": "record",
       "max_spread": {
         "_comment": "Two Power Four sides at twenty-one points is a real game having a bad week; the same number against a visitor from outside the four is the whole story, so that one goes at fourteen.",
         "both_power": 21,
@@ -418,6 +422,11 @@
     },
     {
       "key": "mens-college-basketball",
+      "_team_detail_comment": "Where a Big Ten side stands in the Big Ten, but only in a game the Big Ten standings will move. A non-conference game shows the overall record, because it does not touch the table.",
+      "team_detail": "conference_standing",
+      "standing_conferences": [
+        "Big Ten"
+      ],
       "path": "basketball/mens-college-basketball",
       "label": "College Basketball",
       "sport": "Basketball",
@@ -505,7 +514,6 @@
         "power_conferences_both": true,
         "_power_comment": "Both sides from the five, which is what makes this a game worth keeping rather than a power team's warm-up. Any Big Ten game is kept by `conferences` above whoever the opponent is."
       },
-      "team_detail": "record",
       "highlight_teams": [
         "Cornell Big Red"
       ],

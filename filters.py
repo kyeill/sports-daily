@@ -470,6 +470,67 @@ def _conference_places(league):
     return _place_cache[key]
 
 
+def _record(text):
+    """"7-2" -> (7, 2), or None when there is nothing to read."""
+    bits = (text or "").split("-")
+    if len(bits) < 2:
+        return None
+    try:
+        return int(bits[0]), int(bits[1])
+    except ValueError:
+        return None
+
+
+def _games_back(leader, row):
+    """How far behind the leader, in games: half the sum of the two gaps."""
+    gap = ((leader[0] - row[0]) + (row[1] - leader[1])) / 2.0
+    if gap <= 0:
+        return ""
+    return "%d" % gap if gap == int(gap) else "%.1f" % gap
+
+
+def _conference_standings(league):
+    """{team: (conference, place, conference record, games back)}.
+
+    College standings are ordered by the record inside the conference, and the
+    gap is counted from the leader -- ESPN publishes a `gamesBehind` but it is
+    not that: Indiana led the Big Ten at 7-2 and the field read 0.5, while
+    Michigan at 3-6 read 1.5 against a true four games back.
+
+    Empty until a conference has actually played. In November every team is
+    0-0 and a table of eighteen clubs all tied first says nothing.
+    """
+    key = ("conference-standing", league["key"])
+    if key not in _place_cache:
+        groups = collections.defaultdict(list)
+        for row in espn.standings(league):
+            record = _record(row.get("conf_record"))
+            if row.get("conference") and record:
+                groups[row["conference"]].append((row, record))
+        out = {}
+        for conference, rows in groups.items():
+            if not any(w + l for _, (w, l) in rows):
+                continue                      # nobody has played in it yet
+            ordered = sorted(rows, key=lambda r: -_pct(r[1]))
+            leader = ordered[0][1]
+            for row, record in ordered:
+                ahead = sum(1 for _, other in rows if _pct(other) > _pct(record))
+                level = sum(1 for _, other in rows if _pct(other) == _pct(record))
+                place = _ordinal(ahead + 1)
+                out[(row.get("team") or "").lower()] = (
+                    conference,
+                    "t-%s" % place if level > 1 else place,
+                    "%d-%d" % record,
+                    _games_back(leader, record))
+        _place_cache[key] = out
+    return _place_cache[key]
+
+
+def _pct(record):
+    played = record[0] + record[1]
+    return record[0] / float(played) if played else 0.0
+
+
 def _table_places(league):
     """{club name: ('3rd', '+7')} from a league table.
 
@@ -595,6 +656,25 @@ def stamp_details(game, league, config):
             side["detail"] = "%s (%s)" % (place, gap) if place and gap else place
             # A phone has room for the place and nothing after it.
             side["detail_short"] = place
+        elif mode == "conference_standing":
+            # Where a side stands in its conference, but only when the game
+            # is one the standings will move. His own words: a non-conference
+            # game does not touch the Big Ten table, so the record is the
+            # more honest thing to print beside it.
+            table = _conference_standings(league)
+            wanted = league.get("standing_conferences") or []
+            rows = [table.get((t.get("name") or "").lower())
+                    for t in (game["home"], game["away"])]
+            shared = (rows[0] and rows[1] and rows[0][0] == rows[1][0]
+                      and any(w.lower() in rows[0][0].lower() for w in wanted))
+            here = table.get((side.get("name") or "").lower())
+            if shared and here:
+                _, place, record, back = here
+                side["detail"] = "%s (%s%s)" % (
+                    place, record, ", %s GB" % back if back else "")
+                side["detail_short"] = place
+            else:
+                side["detail"] = side.get("record") or ""
         elif mode == "none":
             side["detail"] = ""
         else:

@@ -1,3 +1,35 @@
+## 2026-12-08 — where a Big Ten side stands, in two sports of the three
+
+    Michigan        14th (3-6, 4 GB)
+    Oregon         t-4th (6-3, 1 GB)
+    Indiana        t-1st (7-2)
+    Wisconsin       6-3                 — non-conference, so the record
+
+His rule, built: a conference place where the game moves the table, the
+overall record where it does not, because a non-conference game does not touch
+the Big Ten standings. The gap rides on desktop only; a phone gets `14th`.
+
+**The place and the gap are ours, not ESPN's.** Its `gamesBehind` field is not
+games behind the leader — Indiana led the Big Ten at 7-2 and the field read
+0.5, Michigan at 3-6 read 1.5 against a true four. I had told him earlier that
+GB was "a read, not a calculation", which was wrong, and the table proved it
+within a minute of being printed. Conference records are ordered here and the
+gap counted the way everyone counts it: half the sum of the two differences.
+
+Twenty-eight football rows and twenty basketball rows carry a place; the
+nineteen non-conference games I checked all carry records.
+
+**Hockey is not built, and the reason is not effort.** ESPN publishes **no
+conference record and no conference points for college hockey at all** — 0 of
+62 rows have either, every team reading `-` and `0.0` in December with half a
+season played. The Big Ten hockey table would have to be derived from results,
+match by match, which is a different piece of work from reading a field. Said
+rather than guessed at: the probe is in the log here so nobody re-checks it.
+
+One thin edge, inside the rules rather than against them. Basketball
+conference play has only just started, so a side can read `t-9th (0-0, 0.5
+GB)` — true, and not worth much until January.
+
 ## 2026-12-08 — the gap to the spot that matters, and the table written down
 
 A place on its own says where a club is; it does not say whether that is any

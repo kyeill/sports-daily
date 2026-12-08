@@ -526,6 +526,32 @@ back to that memory, which is all a finished game has.
 It knows nothing about games played before it started remembering, so blue
 fills in from here rather than appearing on the archive.
 
+## Where a Big Ten side stands
+
+`conference_standing` shows a side's place in its conference instead of its
+record, but **only in a game the standings will move**. A non-conference game
+does not touch the Big Ten table, so both sides show the overall record
+there -- which is most of November and December in basketball.
+
+    Michigan        14th (3-6, 4 GB)        a conference game
+    Indiana        t-1st (7-2)              the leader, so no gap
+    Wisconsin       6-3                     non-conference
+
+The place and the gap are worked out here, not read. **ESPN publishes a
+`gamesBehind` and it is not games behind the leader**: Indiana led the Big Ten
+at 7-2 and the field read 0.5, while Michigan at 3-6 read 1.5 against a true
+four. So the conference records are ordered and the gap counted from the
+leader, half the sum of the two differences, as everyone else counts it.
+
+Empty until a conference has played: in November eighteen teams at 0-0 are all
+tied first, which says nothing, so the record stands until the table means
+something. The gap is a desktop thing, like the soccer one -- a phone shows
+`14th` and no more.
+
+**Hockey is not here, and cannot be.** ESPN carries no conference record and
+no conference points for college hockey: 0 of its 62 rows have either. Big Ten
+hockey would need the table derived from results.
+
 ## Bowls and brackets
 
 **A bracket game is never a blowout.** `is_blowout` returns early on anything
