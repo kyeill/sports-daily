@@ -169,6 +169,7 @@ h2 {
 /* A league's `phone_detail` shorthand: both wordings are in the page, and the
    width picks one -- a build cannot know the screen it will be read on. */
 .s-note .phone { display: none; }
+.s-rec .phone { display: none; }
 /* A filtered-out game kept in reserve for an upset; see `lurking_upset`. */
 .row.lurk, .lurk-sect { display: none; }
 /* ...and an empty day stops saying so once one of them is shown. */
@@ -252,6 +253,8 @@ h2 {
   .when, .nets { font-size: 12.5px; }
   .s-note .wide { display: none; }
   .s-note .phone { display: inline; }
+  .s-rec .wide { display: none; }
+  .s-rec .phone { display: inline; }
 }
 """
 
@@ -283,6 +286,23 @@ def _pipes(text):
     " - " -- so every footer reads the same. "Tip-Off" has no spaces and stays.
     """
     return text.replace(" - ", " | ")
+
+
+def _detail_html(detail, team, score):
+    """The record cell: one wording, or a wide one and a phone one.
+
+    A table place carries its gap to the qualifying spot on a screen with room
+    for it -- "10th (-4)" -- and the place alone on one without. Both are
+    written out and CSS picks, the same way the detail line does. A score has
+    replaced the detail by the time it gets here, so this never splits one.
+    """
+    if score is not None:
+        return _esc(detail)
+    short = team.get("detail_short")
+    if not short or short == detail:
+        return _esc(detail)
+    return ('<span class="wide">%s</span><span class="phone">%s</span>'
+            % (_esc(detail), _esc(short)))
 
 
 def _phone_wording(text, game):
@@ -366,7 +386,8 @@ def _side_html(team, show_records, config, line="", score=None, lost=False,
         '<span class="s-rec%s%s"%s>%s</span>'
     ) % (_logo(team, config), rank, name, spread,
          " score" if score is not None else "",
-         (" " + mood) if (mood and score is not None) else "", at, _esc(detail))
+         (" " + mood) if (mood and score is not None) else "", at,
+         _detail_html(detail, team, score))
 
 
 def _ordinal(number):

@@ -893,12 +893,13 @@ def build(config, days=8, out=SITE):
     # What has already been on the page. Read once and handed to every day, so
     # a row that has been seen through a game cannot be taken off any tab.
     shown, last_build = sports_daily.load_shown()
+    tables = sports_daily.load_tables()
     tabs, panels = [], []
     for offset in range(-1, days):
         day = today + timedelta(days=offset)
         games, _ = sports_daily.collect(config, day, tz, lurkers=True,
                                         brackets=brackets, rounds=rounds,
-                                        shown=shown,
+                                        shown=shown, tables=tables,
                                         last_build=last_build, build_day=today)
         today_info = None
         if offset == 0 and espn.FAILURES:
@@ -921,6 +922,7 @@ def build(config, days=8, out=SITE):
         print("  %s  %d games" % (day.isoformat(), len(games)))
 
     sports_daily.save_shown(shown, today)
+    sports_daily.save_tables(tables)
 
     page = (
         '<!doctype html><html lang="en"><head><meta charset="utf-8">'

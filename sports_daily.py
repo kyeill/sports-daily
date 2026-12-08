@@ -10,6 +10,7 @@
 import argparse
 import collections
 import difflib
+import fnmatch
 import json
 import os
 import sys
@@ -253,6 +254,52 @@ SHOWN = os.path.join(HERE, "output", "history", "shown.json")
 SHOWN_DAYS = 45
 
 
+# The last league-phase table of each European competition. Beside the
+# games-back history for the same reason: once the knockouts start, nobody
+# publishes the table that produced the seeding, and a place nobody can look
+# up again is exactly the kind of fact that has to be written down.
+TABLES = os.path.join(HERE, "output", "history", "tables.json")
+
+
+def load_tables(path=TABLES):
+    """{league key: {captured, places}} -- the league phase as it finished."""
+    try:
+        with open(path, encoding="utf-8") as fh:
+            data = json.load(fh)
+        return data if isinstance(data, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def save_tables(tables, path=TABLES):
+    try:
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w", encoding="utf-8") as fh:
+            json.dump(tables, fh, indent=1, sort_keys=True)
+    except OSError as problem:
+        print("  ! could not write %s: %s" % (os.path.basename(path), problem))
+
+
+def keep_table(tables, league, games, today):
+    """Write the table down while the league phase is still running.
+
+    Refreshed every build it is still the current phase, so what survives is
+    the last state before the knockouts -- the finishing order, which is the
+    seeding, which is what a knockout row wants to show.
+    """
+    rounds = league.get("table_place_rounds")
+    if not rounds:
+        return
+    live = any(any(fnmatch.fnmatch((g.get("round") or "").lower(), r.lower())
+                   for r in rounds) for g in games)
+    if not live:
+        return
+    places = {name: place
+              for name, (place, _) in filters._table_places(league).items()}
+    if places:
+        tables[league["key"]] = {"captured": today.isoformat(), "places": places}
+
+
 def _entry(value):
     """A ledger row as a dict, however old the file that holds it.
 
@@ -337,7 +384,7 @@ def _settle_started(kept, slate, shown, last_build):
 
 
 def collect(config, day, tz, only=None, lurkers=False, brackets=None,
-            rounds=None, shown=None, last_build="", build_day=None):
+            rounds=None, shown=None, last_build="", build_day=None, tables=None):
     """Fetch every enabled league and keep the games that pass its filters.
 
     A ranked team that lost to someone the filters dropped is put back,
@@ -358,6 +405,13 @@ def collect(config, day, tz, only=None, lurkers=False, brackets=None,
         # UTC day, so trust our own local-day comparison instead.
         games = [g for g in games if g["start_local"].date() == day]
         slate.extend(games)
+        # The league phase, written down while it is still there to read, and
+        # handed back to the league so a knockout row can show the seeding.
+        if tables is not None:
+            keep_table(tables, league, games, build_day or day)
+            stored = (tables.get(league["key"]) or {}).get("places")
+            if stored:
+                league["_locked_table"] = stored
         # What the line said before kickoff, read back from the ledger. ESPN
         # deletes the odds the moment a game ends, so without this a finished
         # row has no idea whether its result was the expected one.
@@ -547,10 +601,13 @@ def main(argv=None):
         return 1 if problems else 0
 
     ledger, last_build = load_shown()
+    tables = load_tables()
     build_day = datetime.now(tz).date()
     games, stats = collect(config, day, tz, only=only, shown=ledger,
-                           last_build=last_build, build_day=build_day)
+                           last_build=last_build, build_day=build_day,
+                           tables=tables)
     save_shown(ledger, build_day)
+    save_tables(tables)
     if espn.FAILURES:
         info.append("Some data could not be loaded today: %s"
                     % ", ".join(sorted(espn.FAILURES)))

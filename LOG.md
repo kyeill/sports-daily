@@ -1,3 +1,41 @@
+## 2026-12-08 — the gap to the spot that matters, and the table written down
+
+A place on its own says where a club is; it does not say whether that is any
+good. `table_cutoff` names the spot that decides the season — fourth in the
+Premier League, the last automatic last-16 place in Europe — and the row now
+carries the distance to it.
+
+    Arsenal        1st (+7)        Real Madrid      1st (+5)
+    Liverpool      3rd (+1)        Arsenal          7th (+1)
+    Tottenham     10th (-4)        Inter Milan   t-11th (-1)
+    Fulham        16th (-11)       Porto         t-21st (-4)
+
+He had it as `(+7 vs. 4th)` and cut it to `(+7)` himself, which is the right
+call: the peg never changes within a competition, so saying it on every row is
+paying for it twice.
+
+**The gap is a desktop thing.** A phone has room for the place and nothing
+after it, so both wordings go into the page and CSS picks — the same
+`wide`/`phone` pair the detail line has used for a year. 36 record cells on
+today's build carry one; records and scores stay plain.
+
+**And the league phase is now written down before it ends.** Once the
+knockouts start nobody publishes the table that produced the seeding, so
+`output/history/tables.json` keeps it, refreshed every build the phase is
+still current. What survives is the finishing order. Tested by telling a
+December fixture it was a round of 16 tie: `t-3rd (+2)` became `t-3rd`, read
+from the snapshot, with the gap gone — there is nothing left to be behind.
+
+Doing it this way rather than hoping was deliberate. ESPN will probably keep
+serving the final league-phase table in February; if it swaps that endpoint
+for a bracket view instead, the places would vanish mid-competition with no
+warning and no way to get them back. The snapshot costs one small file in a
+directory the build already commits.
+
+Known and accepted: `(+0)` for a club sitting exactly on the mark, and the
+European tables bunching so hard that `t-4th (+0)` is a thing a club can read
+in the Conference League. He saw both and took them.
+
 ## 2026-12-08 — the European league phases get their table place
 
 He asked for this and I answered the feasibility rather than building it, so

@@ -471,7 +471,7 @@ def _conference_places(league):
 
 
 def _table_places(league):
-    """{club name: '3rd'} or '{club name: 't-13th'} from a league table.
+    """{club name: ('3rd', '+7')} from a league table.
 
     Level on points is level in the table. ESPN's own rank breaks every tie on
     goal difference, which reads as a standing nobody has earned: Bournemouth
@@ -481,16 +481,25 @@ def _table_places(league):
 
     So the points are counted rather than the rank read. A club alone on its
     total keeps the plain ordinal.
+
+    Each club comes back as (place, gap): the gap is how many points it is
+    above or below the club holding the league's qualifying spot, which
+    `table_cutoff` names -- fourth in the Premier League, eighth in a European
+    league phase. A league with no cutoff gets a gap of "".
     """
     key = ("table", league["key"])
     if key not in _place_cache:
+        cutoff = league.get("table_cutoff")
         places = {}
         for rows in espn.soccer_groups(league["path"]):
+            ordered = sorted((p for _, p in rows), reverse=True)
+            mark = ordered[cutoff - 1] if cutoff and len(ordered) >= cutoff else None
             for name, points in rows:
                 ahead = sum(1 for _, other in rows if other > points)
                 level = sum(1 for _, other in rows if other == points)
                 place = _ordinal(ahead + 1)
-                places[name] = "t-%s" % place if level > 1 else place
+                places[name] = ("t-%s" % place if level > 1 else place,
+                                "" if mark is None else "%+d" % (points - mark))
         _place_cache[key] = places
     return _place_cache[key]
 
@@ -573,15 +582,24 @@ def stamp_details(game, league, config):
             # have one phase all season and are unaffected.
             wanted = league.get("table_place_rounds")
             current = (game.get("round") or "").lower()
-            if wanted and not any(fnmatch.fnmatch(current, r.lower()) for r in wanted):
-                side["detail"] = ""
+            in_phase = not wanted or any(
+                fnmatch.fnmatch(current, r.lower()) for r in wanted)
+            name = (side.get("name") or "").lower()
+            if in_phase:
+                place, gap = _table_places(league).get(name, ("", ""))
             else:
-                side["detail"] = _table_places(league).get(
-                    (side.get("name") or "").lower(), "")
+                # Past the league phase the table has stopped meaning
+                # anything live, so the seeding it finished on is shown
+                # instead, with no gap: there is nothing left to be behind.
+                place, gap = (league.get("_locked_table") or {}).get(name, ""), ""
+            side["detail"] = "%s (%s)" % (place, gap) if place and gap else place
+            # A phone has room for the place and nothing after it.
+            side["detail_short"] = place
         elif mode == "none":
             side["detail"] = ""
         else:
             side["detail"] = side.get("record") or ""
+        side.setdefault("detail_short", side["detail"])
 
 
 RIVAL_NOTE = "rival"

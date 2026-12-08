@@ -397,6 +397,24 @@ holds it to the phase that has a table: ESPN files the league phase as
 in February rather than claiming a club is 24th of a bracket. A league with no
 `table_place_rounds` has one phase all season and is untouched by it.
 
+**A place carries the gap to the spot that matters.** `table_cutoff` names
+it -- fourth in the Premier League, the last automatic last-16 place in a
+European league phase -- and a club shows how many points it is above or below
+whoever holds it: `Arsenal 1st (+7)`, `Tottenham 10th (-4)`. A club sitting on
+the mark reads `(+0)`, which is noise he accepted rather than a bug. A league
+with no cutoff, like MLS, shows the place alone.
+
+The gap is a desktop thing. A phone has room for the place and nothing after
+it, so both wordings are written into the page and CSS picks, the same way the
+detail line's `phone_detail` does.
+
+**The league phase is written down before it ends.** Once the knockouts start
+nobody publishes the table that produced the seeding, so
+`output/history/tables.json` keeps it: refreshed every build the phase is
+still current, so what survives is the finishing order. A knockout row shows
+that place with no gap -- there is nothing left to be behind -- and it holds
+for the rest of the competition.
+
 **A table place is shared when clubs are level on points** -- "t-13th" for
 both, and the next club down is 15th, not 14th. ESPN's own rank breaks every
 tie on goal difference; the points are counted here instead, because being

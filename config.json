@@ -773,6 +773,8 @@
         ]
       },
       "team_detail": "table_place",
+      "_table_cutoff_comment": "The place the table is measured against: the last Champions League spot in the Premier League, the last automatic last-16 spot in a European league phase. A club shows how many points it is above or below it.",
+      "table_cutoff": 4,
       "highlight_all": true,
       "tint_prefer_teams": [
         "Liverpool",
@@ -939,6 +941,8 @@
         ]
       },
       "team_detail": "table_place",
+      "_table_cutoff_comment": "The place the table is measured against: the last Champions League spot in the Premier League, the last automatic last-16 spot in a European league phase. A club shows how many points it is above or below it.",
+      "table_cutoff": 8,
       "_table_place_rounds_comment": "The league phase has a table; the knockouts do not. ESPN files the first as `league-phase` and the rounds after it by name, so the place stops on its own in February.",
       "table_place_rounds": [
         "league-phase"
@@ -1029,6 +1033,8 @@
         ]
       },
       "team_detail": "table_place",
+      "_table_cutoff_comment": "The place the table is measured against: the last Champions League spot in the Premier League, the last automatic last-16 spot in a European league phase. A club shows how many points it is above or below it.",
+      "table_cutoff": 8,
       "_table_place_rounds_comment": "The league phase has a table; the knockouts do not. ESPN files the first as `league-phase` and the rounds after it by name, so the place stops on its own in February.",
       "table_place_rounds": [
         "league-phase"
@@ -1119,6 +1125,8 @@
         ]
       },
       "team_detail": "table_place",
+      "_table_cutoff_comment": "The place the table is measured against: the last Champions League spot in the Premier League, the last automatic last-16 spot in a European league phase. A club shows how many points it is above or below it.",
+      "table_cutoff": 8,
       "_table_place_rounds_comment": "The league phase has a table; the knockouts do not. ESPN files the first as `league-phase` and the rounds after it by name, so the place stops on its own in February.",
       "table_place_rounds": [
         "league-phase"
