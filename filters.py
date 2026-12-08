@@ -483,11 +483,15 @@ def _record(text):
 
 
 def _games_back(leader, row):
-    """How far behind the leader, in games: half the sum of the two gaps."""
+    """How far behind the leader, in games: half the sum of the two gaps.
+
+    Always to one decimal, his call -- half-games are the whole point of the
+    figure, so `4 GB` beside `0.5 GB` reads as two different kinds of number
+    when it is one. The leader shows `0.0 GB` rather than nothing, so the
+    column says the same thing in every row.
+    """
     gap = ((leader[0] - row[0]) + (row[1] - leader[1])) / 2.0
-    if gap <= 0:
-        return ""
-    return "%d" % gap if gap == int(gap) else "%.1f" % gap
+    return "%.1f" % max(gap, 0.0)
 
 
 def _conference_standings(league):
@@ -565,7 +569,7 @@ def _scraped_standings(league):
                     league.get("standing_conference", ""),
                     ("t-%s" if level else "%s") % _ordinal(place),
                     row["record"],
-                    "%d" % back if back else "")
+                    "%d" % back)                # the leader is 0 PB, not blank
         _place_cache[key] = out
     return _place_cache[key]
 

@@ -533,9 +533,14 @@ record, but **only in a game the standings will move**. A non-conference game
 does not touch the Big Ten table, so both sides show the overall record
 there -- which is most of November and December in basketball.
 
-    Michigan        14th (3-6, 4 GB)        a conference game
-    Indiana        t-1st (7-2)              the leader, so no gap
+    Michigan        14th (3-6, 4.0 GB)      a conference game
+    Indiana        t-1st (7-2, 0.0 GB)      the leader, and it says so
     Wisconsin       6-3                     non-conference
+
+**Always one decimal, and the leader shows 0.0** (his call, 2026-12-08). Half
+games are the whole point of the figure, so `4 GB` sitting beside `0.5 GB`
+reads as two different kinds of number when it is one; and a blank leader made
+the column mean something different in that one row.
 
 The place and the gap are worked out here, not read. **ESPN publishes a
 `gamesBehind` and it is not games behind the leader**: Indiana led the Big Ten
@@ -568,8 +573,11 @@ them, so there is no arithmetic here to be wrong.
 Hockey counts the gap in **points** back, not games:
 
     Michigan        3rd (4-4-0, 13 PB)      a conference game
-    Wisconsin       1st (8-1-1)             the leader, so no gap
+    Wisconsin       1st (8-1-1, 0 PB)       the leader, and it says so
     Cornell         6-5-0                   non-conference
+
+Points are whole, so there is no decimal here -- the decimal belongs to games
+back, which comes in halves.
 
 Three ways to fail, in order, and none of them guesses. A scrape that does not
 parse returns nothing; the build then reads the table it wrote into
