@@ -1686,7 +1686,7 @@
     ]
   },
   "upset_watch": {
-    "_comment": "A ranked college side losing to, or level with, one nobody fancied: both scores turn orange. never_the_underdog keeps a rival's upset from being celebrated; never_the_favourite keeps my own team's from being.",
+    "_comment": "A ranked college side losing to, or level with, one nobody fancied: both scores turn orange -- UNLESS the row's stripe is backing that favourite, in which case his defeat is not a result I was hoping for and the score stays normal. That covers a non-rival Big Ten side in a non-conference game, anyone on the rooting-for sheet, and my own teams. The two lists below are older hand-written cases of the same idea and are now redundant; kept because they say it out loud.",
     "leagues": [
       "college-football",
       "mens-college-basketball"

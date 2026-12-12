@@ -1041,9 +1041,15 @@ def _conference_neutral(sides, league, config):
     return ""
 
 
-def _tint(game, sides, pinned, notable, rivals, config, league,
+def _tint_target(game, sides, pinned, notable, rivals, config, league,
           rooting_for=(), rooting_against=()):
-    """The colour stripe.
+    """The team the stripe backs -- or a colour of its own, or "" for grey.
+
+    Returns the TEAM rather than its colour, because who the page is backing
+    in a game is wanted twice over: the stripe is one, and the upset rule is
+    the other. They used to answer separately and could disagree, which is
+    how a ranked Big Ten side in a non-conference game came to have the
+    stripe and be called an upset victim in the same row.
 
     Your team wins outright. Against a rival the stripe takes the OTHER team's
     colour -- you are watching for the rival to lose. Any other team of
@@ -1052,13 +1058,13 @@ def _tint(game, sides, pinned, notable, rivals, config, league,
     """
     mine = [t for t in sides if any(_matches(t, f) for f in pinned)]
     if mine:
-        return _colour(mine[0], config, league)
+        return mine[0]
     if len(rivals) > 1:
         return RIVAL_GREY
     if rivals:
         other = [t for t in sides if t is not rivals[0]]
         if other:
-            return _colour(other[0], config, league)
+            return other[0]
     # Teams whose opponent gets the stripe, whoever that opponent is: the rest
     # of the Lions' and Tigers' divisions, and the two clubs he wants beaten
     # every night. Only when ONE of them is playing -- two of them meeting is a
@@ -1077,7 +1083,7 @@ def _tint(game, sides, pinned, notable, rivals, config, league,
         if len(here) == 1:
             other = [t for t in sides if t is not here[0]]
             if other:
-                return _colour(other[0], config, league)
+                return other[0]
 
     preferred = _preferred_sides(game, sides, league)
     named = [t for t in sides
@@ -1095,26 +1101,26 @@ def _tint(game, sides, pinned, notable, rivals, config, league,
     if len(named) == 1 and league.get("tint_named_backs_opponent"):
         other = [t for t in sides if t is not named[0]]
         if other:
-            return _colour(other[0], config, league)
+            return other[0]
     if len(preferred) == 1:
-        return _colour(preferred[0], config, league)
+        return preferred[0]
     if preferred:
-        return _colour(game["home"], config, league)
+        return game["home"]
 
     # The sheet's rooting lists, behind every category above: a team named
     # there is only reached once nothing closer to home has claimed the
     # stripe. Rooting against works the way a rival does -- the colour goes to
     # whoever might beat them -- but without the promotion into Highlights.
     if len(rooting_for) == 1:
-        return _colour(rooting_for[0], config, league)
+        return rooting_for[0]
     if len(rooting_against) == 1 and not rooting_for:
         other = [t for t in sides if t is not rooting_against[0]]
         if other:
-            return _colour(other[0], config, league)
+            return other[0]
     if len(notable) == 1:
-        return _colour(notable[0], config, league)
+        return notable[0]
     if notable:
-        return _colour(game["home"], config, league)
+        return game["home"]
     # A club worth its own colour, but not ahead of the ones the league
     # prefers. Eintracht in Europe: its red against Bayern or Madrid, while an
     # English opponent still takes the stripe -- unless that opponent is a
@@ -1123,15 +1129,28 @@ def _tint(game, sides, pinned, notable, rivals, config, league,
     backup = [t for t in sides
               if any(_matches(t, n) for n in league.get("tint_backup_teams") or [])]
     if len(backup) == 1:
-        return _colour(backup[0], config, league)
+        return backup[0]
     if not _worth_colouring(game, sides, mine, notable, rivals, preferred,
                             league, config):
         return RIVAL_GREY
     neutral = _conference_neutral(sides, league, config)
     if neutral:
         return neutral
-    return _colour(_tint_fallback(game, sides, league, config), config, league)
+    return _tint_fallback(game, sides, league, config)
 
+
+def _tint(game, sides, pinned, notable, rivals, config, league,
+          rooting_for=(), rooting_against=()):
+    """(stripe colour, the side it backs) -- '' for a side when nobody is."""
+    target = _tint_target(game, sides, pinned, notable, rivals, config, league,
+                          rooting_for, rooting_against)
+    if isinstance(target, dict):
+        for side in ("home", "away"):
+            if target is game[side]:
+                return _colour(target, config, league), side
+        return _colour(target, config, league), ""
+    # A conference's own colour, or grey: a stripe that backs nobody.
+    return (target or ""), ""
 
 def _side_of(game, names):
     """Which side one of these teams is on, or ''."""
@@ -1262,6 +1281,10 @@ def upset_side(game, config):
 
     Only the eligibility is decided here. Whether it is ACTUALLY happening
     depends on the score, which changes while you watch.
+
+    Needs `_backed`, which `evaluate` stamps, so this cannot be asked of a
+    game that has not been through the filters. Without it the answer is the
+    old one: every ranked favourite is fair game.
     """
     rules = config.get("upset_watch") or {}
     if not rules or (game.get("_league") or {}).get("key") not in (rules.get("leagues") or []):
@@ -1290,6 +1313,16 @@ def upset_side(game, config):
     if any(_matches(game[underdog], n) for n in rules.get("never_the_underdog") or []):
         return ""
     if any(_matches(game[favourite], n) for n in rules.get("never_the_favourite") or []):
+        return ""
+    # And the general case the lists above were two hand-written instances of:
+    # if the page is backing the favourite, its defeat is not a result to
+    # celebrate. His words -- the upset colour follows the same logic as why
+    # the game is on the page at all. A ranked Big Ten side in a
+    # non-conference game has the stripe because he is rooting for it, and
+    # Louisville has it because he put it on the rooting-for list; neither
+    # losing is an upset he was waiting for. A rival or his own team pulling
+    # the upset still lights up, because there the stripe is on the underdog.
+    if game.get("_backed") == favourite:
         return ""
     return favourite
 
@@ -2089,8 +2122,13 @@ def evaluate(game, league, config):
     stamp_details(game, league, config)
     # Grey is the floor: backing the opponent is no use when ESPN has no
     # colour for them, and a row with no stripe at all reads as a bug.
-    game["tint"] = _tint(game, sides, pinned, notable, rivals, config, league,
-                         rooting_for, rooting_against) or RIVAL_GREY
+    tint, backed = _tint(game, sides, pinned, notable, rivals, config, league,
+                         rooting_for, rooting_against)
+    game["tint"] = tint or RIVAL_GREY
+    # Which side the page is backing, for the upset rule to read. The stripe
+    # already answers "who am I watching this for"; an upset he was hoping
+    # for is the one worth orange, and this is how the two stay in step.
+    game["_backed"] = backed
     # Both a rival and a demoted favourite live in the Highlights block.
     game["highlight"] = bool(rivals) or (demoted and not to_national)         or in_highlight_league
     # Which of the three reasons it is here for. Only the rival keeps a soccer

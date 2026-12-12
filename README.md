@@ -526,6 +526,36 @@ back to that memory, which is all a finished game has.
 It knows nothing about games played before it started remembering, so blue
 fills in from here rather than appearing on the archive.
 
+### Orange follows the stripe
+
+An upset is only orange when it is an upset he was hoping for, and the test
+for that is the stripe: **if the row is backing the favourite, its defeat
+earns no colour.** His words -- the upset colour follows the same logic as why
+the game is on the page at all.
+
+The two had been answering separately and could disagree in the same row.
+Indiana at #15, in a non-conference game, had the stripe because he roots for
+a non-rival Big Ten side; the orange called it an upset victim anyway. Same
+for Louisville, which is on the rooting-for sheet and was favoured against
+Kentucky. Both now read in plain ink, as Michigan losing as a favourite
+already did.
+
+It cuts the other way untouched. A rival or one of his own doing the upsetting
+keeps the orange, because there the stripe is on the underdog -- Michigan
+State at #4 against Merrimack still lights up, and so does Tennessee at #17
+losing at Purdue, where the Big Ten side has the stripe.
+
+`_tint` therefore returns the side it backs as well as the colour, stamped on
+the game as `_backed`, and `upset_side` reads it. **Do not reimplement "who is
+he rooting for" anywhere else** -- the whole point is that there is one answer
+to it. `upset_watch.never_the_underdog` and `never_the_favourite` are older
+hand-written instances of this same rule and are now redundant; they are kept
+because they say it out loud, and both still agree with it.
+
+Four games over four December days changed, all of them the same shape: a Big
+Ten side he backs (Indiana, Nebraska, USC) or one off the sheet (Louisville),
+ranked and favoured. The other 25 kept their orange.
+
 ## Where a Big Ten side stands
 
 `conference_standing` shows a side's place in its conference instead of its
