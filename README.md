@@ -526,6 +526,49 @@ back to that memory, which is all a finished game has.
 It knows nothing about games played before it started remembering, so blue
 fills in from here rather than appearing on the archive.
 
+### Flipping a stripe by hand
+
+**Press and hold a row for three seconds and the stripe goes to the other
+team. Hold it again to put it back.** For the nights the rules have him on the
+wrong side for a reason too particular to write a rule around.
+
+The new colour climbs the left edge over the three seconds, so the press shows
+it is working, and the thing that moves is the thing about to change. Letting
+go early leaves no trace. A phone buzzes once when it takes.
+
+A row the build already colours offers the other side, then automatic. A row
+the build left grey -- two rivals meeting, or nothing worth colouring -- has no
+side yet, so it offers the top team, then the bottom, then automatic.
+
+**The orange follows**, which is the point of it. `data-fav` is the side whose
+defeat would be an upset and `data-backs` is the side the page is backing; the
+build compares the two to decide `data-upset`, and so does the live script. A
+flipped row can never show a stripe on one team and call the other an upset
+victim -- the disagreement this whole pairing exists to prevent.
+
+Kept in `localStorage` under `tints`, keyed by ESPN's game id, which does not
+change -- so a flip outlives every rebuild. Pruned at ninety days. **It lives
+on the device**: nothing is sent anywhere and the build never learns of it, so
+a flip made on his phone is not on his desktop. Making it follow him would
+mean the page writing to a sheet, which would mean a write token in a public
+page.
+
+Four things the row carries so none of this needs a rebuild or a request:
+`data-tint-home` / `data-tint-away` (both colours), `data-backs`, and
+`data-built-tint` -- the stripe exactly as the build drew it, because a grey
+belonging to neither side cannot be recovered from the other three.
+
+Two traps, both found by testing rather than by reading:
+
+* **Every row contains a link to ESPN** (the kick-off time). Letting go after
+  a hold still counts as a click, so without a capture-phase `click` handler
+  the flip worked and then walked off the page to espn.com.
+* **`primeFromMemory` replays the last state each row was seen in**, and the
+  colour in it was worked out under the OLD backing. The flips are therefore
+  painted after it, not before, and a finished row has its score colour
+  recomputed -- a final is never polled again, so otherwise a flip made
+  yesterday would have kept the wrong colour for good.
+
 ### Orange follows the stripe
 
 An upset is only orange when it is an upset he was hoping for, and the test

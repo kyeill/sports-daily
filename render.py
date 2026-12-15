@@ -95,6 +95,35 @@ h2 {
 }
 .row:last-child { border-bottom: none; }
 .row.tinted { border-left-color: var(--tint); }
+/* Press and hold a row for three seconds and the stripe goes to the other
+   team -- for the nights the rules have him on the wrong side. The hold needs
+   to show it is working, and the thing it is about to change is the stripe
+   itself, so that is what fills: the new colour climbs the left edge over the
+   three seconds and is simply there at the end. Nothing else appears, and a
+   release before the end leaves no trace.
+
+   `position: relative` on the row and nothing else: the fill is absolutely
+   placed over the border, 3px wide in the same place, so a row mid-hold is
+   exactly as tall as it was. */
+.row { position: relative; }
+.row.holding {
+  /* A long press on a phone otherwise selects the names or raises the text
+     callout, both of which land on top of what he is doing. */
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+}
+.row.holding::before {
+  content: ""; position: absolute; left: -3px; bottom: 0; width: 3px;
+  background: var(--hold, var(--ink));
+  animation: hold-fill 3s linear forwards;
+}
+@keyframes hold-fill { from { height: 0; } to { height: 100%; } }
+/* He has said no slide or swipe animations; this is not one -- it is the
+   progress of a press he is actively making, and it stops the moment he lets
+   go. Still, anyone who has asked the system for less motion gets a plain
+   bar that appears at once and holds. */
+@media (prefers-reduced-motion: reduce) {
+  .row.holding::before { animation: none; height: 100%; opacity: .45; }
+}
 .teams {
   display: grid;
   grid-template-columns: 24px 20px 1fr auto; align-items: center;
@@ -559,14 +588,36 @@ def _game_html(game, show_league, config):
     tint = (game.get("tint") or "").strip()
     washed = " washed" if filters.row_washed(game, config) else ""
     attrs = (' class="row tinted%s" style="--tint:#%s"' % (washed, _esc(tint)))         if tint and config.get("show_colors", True) else ' class="row%s"' % washed
+    # Press and hold flips the stripe to the other side; see `holdFlip` in
+    # site.py. Both colours and the backed side travel with the row so the
+    # flip needs no rebuild and no second request.
+    if config.get("show_colors", True):
+        pair = filters.side_colours(game, config, game.get("_league") or {})
+        attrs += ' data-tint-home="%s" data-tint-away="%s"' % (
+            _esc(pair["home"]), _esc(pair["away"]))
+        attrs += ' data-backs="%s"' % _esc(game.get("_backed") or "")
+        # The stripe as the build drew it, so undoing a flip can put it back
+        # exactly. Needed because a row can be a colour that belongs to
+        # NEITHER side -- the grey of two rivals meeting, or a conference's own
+        # colour -- which no amount of reading data-tint-home can recover.
+        attrs += ' data-built-tint="%s"' % _esc(tint)
     # What the live script needs to refresh this row: which game, which
     # scoreboard to ask, and whether it is worth asking at all.
     league = game.get("_league") or {}
     favourite = filters.upset_side(game, config)
+    # Who the favourite is, and who the page is backing, both written out --
+    # so a stripe flipped by hand can work the orange out for itself. The
+    # build's own answer is `data-upset`, which is this pair compared.
+    eligible = filters.upset_favourite(game, config)
+    if eligible:
+        attrs += ' data-fav="%s"' % _esc(eligible)
     if favourite:
         attrs += ' data-upset="%s"' % _esc(favourite)
+    if eligible:
         # "within:after_period" -- how close still counts, and the period
-        # before which nothing does.
+        # before which nothing does. Written whenever there is a favourite at
+        # all, not only when the orange is on: a flip can turn it on later,
+        # and the rule has to be there when it does.
         close = filters.live_upset_rule(game, config)
         if close:
             attrs += ' data-close="%d:%d"' % (close.get("within", 0),

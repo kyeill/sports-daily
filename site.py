@@ -228,6 +228,195 @@ APP_JS = """
     if (e.persisted && stale()) { location.reload(); }
   });
 
+  // ---- flipping a stripe by hand -----------------------------------------
+  // The rules get who he is rooting for right nearly always, and when they do
+  // not it is for one game on one night -- a reason too particular to write a
+  // rule around. So: press and hold a row for three seconds and the stripe
+  // goes to the other team. Hold it again to put it back.
+  //
+  // The orange follows, which is the point of it. `data-fav` is the side whose
+  // defeat would be an upset and `data-backs` is the side the page is backing;
+  // the build compares them to decide `data-upset`, and so does this, so a
+  // flipped row never shows a stripe on one team and calls the other an upset
+  // victim. That disagreement is the bug this whole pairing exists to prevent.
+  //
+  // Kept in localStorage, so it lives on the device and outlasts every
+  // rebuild -- the key is ESPN's game id, which does not change. Nothing is
+  // sent anywhere, and nothing about it reaches the build: this is his page on
+  // his phone disagreeing with his own rules, which is exactly what he asked
+  // for. It does mean a flip made on the phone is not on the desktop.
+  var FLIPS = 'tints';
+  var HOLD_MS = 3000;
+  var flips = {};
+  try { flips = JSON.parse(localStorage.getItem(FLIPS) || '{}') || {}; } catch (e) { flips = {}; }
+  // A game drops out of the window after a fortnight and its flip is dead
+  // weight; ninety days is long enough that nothing is lost and short enough
+  // that the store does not grow for ever.
+  (function () {
+    var cutoff = Date.now() - 90 * 86400 * 1000, dropped = false;
+    Object.keys(flips).forEach(function (id) {
+      if (!flips[id] || !(flips[id].at > cutoff)) { delete flips[id]; dropped = true; }
+    });
+    if (dropped) { saveFlips(); }
+  })();
+
+  function saveFlips() {
+    try { localStorage.setItem(FLIPS, JSON.stringify(flips)); } catch (e) {}
+  }
+
+  // Who the row is backing right now: his flip if there is one, else the
+  // build's answer.
+  function backing(row) {
+    var flip = flips[row.dataset.game];
+    return flip ? flip.side : (row.dataset.backs || '');
+  }
+
+  // Paint a row to match whoever it is backing. Called on load for the
+  // flipped ones and after every flip; a row with no flip is already right
+  // from the build and is never touched.
+  function paintRow(row) {
+    var side = backing(row);
+    var colour = side ? (row.dataset['tint' + (side === 'home' ? 'Home' : 'Away')] || '') : '';
+    if (colour) {
+      row.style.setProperty('--tint', '#' + colour);
+      row.classList.add('tinted');
+    } else {
+      // Back to automatic. The build's own stripe goes back exactly as it
+      // was -- which for two rivals meeting is a grey belonging to neither
+      // side, so it has to be restored rather than recomputed.
+      var built = row.dataset.builtTint || '';
+      if (built) { row.style.setProperty('--tint', '#' + built); }
+      else { row.style.removeProperty('--tint'); row.classList.remove('tinted'); }
+    }
+    // The orange, recomputed the way the build computes it.
+    var fav = row.dataset.fav || '';
+    if (fav && fav !== side) { row.dataset.upset = fav; }
+    else { delete row.dataset.upset; }
+  }
+
+  // The next side in the cycle. A row the build already colours has one other
+  // side to offer and then goes back to automatic. A grey row -- two rivals,
+  // or nothing worth colouring -- has no side yet, so it offers the top team
+  // first, then the bottom one, then automatic again.
+  function nextSide(row) {
+    var now = backing(row);
+    var built = row.dataset.backs || '';
+    if (built) { return now === built ? (built === 'home' ? 'away' : 'home') : built; }
+    if (!now) { return 'away'; }
+    return now === 'away' ? 'home' : null;
+  }
+
+  function flipRow(row) {
+    var side = nextSide(row);
+    if (side === null || side === (row.dataset.backs || '')) { delete flips[row.dataset.game]; }
+    else { flips[row.dataset.game] = { side: side, at: Date.now() }; }
+    saveFlips();
+    paintRow(row);
+    remood(row);
+    // A game in progress needs the period to judge how close is close, and
+    // that is not kept -- so the next poll settles those, brought forward to
+    // now rather than waited for.
+    if (row.dataset.state === 'in') { refresh(); }
+    // A short buzz where the hardware has one: the only confirmation that
+    // does not put something on the page.
+    if (navigator.vibrate) { try { navigator.vibrate(18); } catch (e) {} }
+  }
+
+  // The score's colour, worked out again after a flip. Only the upset half of
+  // it depends on who the page is backing -- a rival's result and his own do
+  // not -- so the rest is recomputed exactly as the poll does it, in the same
+  // order, from the state last remembered.
+  function remood(row) {
+    var st = remembered[row.dataset.game];
+    if (!st || st.state !== 'post') { return; }
+    var scores = { home: st.home, away: st.away };
+    st.mood = row.dataset.derby ? 'bad'
+      : upsetHappening(row, scores, 'post', 0) ? 'good'
+      : moodFor(row, scores, st.settled);
+    applyState(row, st);
+    remember(row.dataset.game, st);
+  }
+
+  var held = null, holdTimer = null, holdAt = null, flipped = 0;
+
+  function endHold() {
+    if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
+    if (held) { held.classList.remove('holding'); held.style.removeProperty('--hold'); }
+    held = null; holdAt = null;
+  }
+
+  function startHold(row, x, y) {
+    endHold();
+    // No colours in the page at all (`show_colors` off) means nothing to
+    // flip, so the press should do nothing rather than store a preference
+    // that can never show.
+    if (!row || !row.dataset.game || !row.dataset.tintHome) { return; }
+    var side = nextSide(row);
+    var colour = side ? (row.dataset['tint' + (side === 'home' ? 'Home' : 'Away')] || '') : '';
+    held = row; holdAt = { x: x, y: y };
+    // What the stripe is about to become, climbing the left edge. Going back
+    // to automatic on a grey row has no colour to show, so the plain ink
+    // stands in -- something has to move, or the hold looks dead.
+    row.style.setProperty('--hold', colour ? '#' + colour : 'var(--ink)');
+    row.classList.add('holding');
+    holdTimer = setTimeout(function () {
+      var target = held;
+      endHold();
+      if (target) { flipped = Date.now(); flipRow(target); }
+    }, HOLD_MS);
+  }
+
+  document.addEventListener('pointerdown', function (e) {
+    // Left button or a finger. A right-click is somebody after the context
+    // menu, and the middle button is nobody.
+    if (e.button !== undefined && e.button !== 0) { return; }
+    var row = e.target.closest ? e.target.closest('.row') : null;
+    if (row) { startHold(row, e.clientX, e.clientY); }
+  }, { passive: true });
+
+  // Any real movement is a scroll or a swipe between days, not a press. Ten
+  // pixels is slack for a thumb that cannot hold perfectly still for three
+  // seconds without being asked to.
+  document.addEventListener('pointermove', function (e) {
+    if (!held || !holdAt) { return; }
+    if (Math.abs(e.clientX - holdAt.x) > 10 || Math.abs(e.clientY - holdAt.y) > 10) { endHold(); }
+  }, { passive: true });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (name) {
+    document.addEventListener(name, endHold, { passive: true });
+  });
+  window.addEventListener('scroll', endHold, { passive: true });
+  window.addEventListener('blur', endHold);
+  // Three seconds into a press, a phone offers to select the text or copy the
+  // link. Neither is wanted here, and both land on top of the row.
+  document.addEventListener('contextmenu', function (e) {
+    if (held && e.target.closest && e.target.closest('.row') === held) { e.preventDefault(); }
+  });
+  // Letting go still counts as a click, and the kick-off time inside every row
+  // is a link to ESPN -- so without this, holding one of them flips the stripe
+  // and then walks off the page to espn.com. Capture, because the anchor's own
+  // handling would otherwise have gone first.
+  document.addEventListener('click', function (e) {
+    if (!flipped || Date.now() - flipped > 700) { return; }
+    if (!e.target.closest || !e.target.closest('.row')) { return; }
+    flipped = 0;
+    e.preventDefault();
+    e.stopPropagation();
+  }, true);
+
+  // Every flip he has made, applied to this build's rows. Called after
+  // `primeFromMemory`, not here: that replays the last state each row was
+  // seen in, and the colour in it was worked out under the OLD backing. A
+  // finished game is never polled again, so a flip made yesterday would have
+  // kept the wrong score colour for good.
+  function paintFlips() {
+    Array.prototype.forEach.call(document.querySelectorAll('.row[data-game]'),
+      function (row) {
+        if (!flips[row.dataset.game]) { return; }
+        paintRow(row);
+        remood(row);
+      });
+  }
+
   // ---- live scores -------------------------------------------------------
   // ESPN's API sends Access-Control-Allow-Origin: *, so the page can ask it
   // directly, and cache-control: max-age=6 says they expect to be polled. The
@@ -619,6 +808,10 @@ APP_JS = """
         : when.textContent,
       home: scores.home, away: scores.away,
       drawn: drawn, losing: losing, series: series,
+      // Who went through, where that is not simply who scored more. Kept so
+      // a stripe flipped by hand can have its colour worked out again from
+      // the remembered state rather than waiting for the next poll.
+      settled: settled,
       // When this page first saw it final, so it is re-checked for a while
       // rather than trusted from that one poll. Only a game seen going final
       // live gets one; the build's own finals are settled long before.
@@ -799,6 +992,7 @@ APP_JS = """
     else if (live) { clearInterval(live); live = null; }
   });
   primeFromMemory();
+  paintFlips();
   (function () {
     var p = todayPanel();
     if (p) { resortWindows(p); sinkSoccer(p); }

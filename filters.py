@@ -1139,6 +1139,16 @@ def _tint_target(game, sides, pinned, notable, rivals, config, league,
     return _tint_fallback(game, sides, league, config)
 
 
+def side_colours(game, config, league):
+    """{'home': 'ffcb05', 'away': '18453b'} -- both stripe colours.
+
+    The page needs both, because a stripe flipped by hand has to reach the
+    other team's colour without a rebuild to ask for it.
+    """
+    return dict((side, _colour(game[side], config, league) or "")
+                for side in ("home", "away"))
+
+
 def _tint(game, sides, pinned, notable, rivals, config, league,
           rooting_for=(), rooting_against=()):
     """(stripe colour, the side it backs) -- '' for a side when nobody is."""
@@ -1271,20 +1281,20 @@ def _too_close_to_be_an_upset(rules, first, second):
     return False
 
 
-def upset_side(game, config):
-    """Which side would be the upset victim, or '' when nothing is at stake.
+def upset_favourite(game, config):
+    """The side whose defeat would be an upset, before asking who he backs.
 
     A ranked college side against one nobody fancied: unranked, or ranked
     further down. Two exceptions, both his: a rival doing the upsetting is not
     a result to celebrate, and neither is his own team being on the wrong end
     of one.
 
+    Separate from `upset_side` because the page can be told to back the other
+    team by hand, and the orange follows it there -- so the row has to carry
+    who the favourite IS as well as whether the orange is on by default.
+
     Only the eligibility is decided here. Whether it is ACTUALLY happening
     depends on the score, which changes while you watch.
-
-    Needs `_backed`, which `evaluate` stamps, so this cannot be asked of a
-    game that has not been through the filters. Without it the answer is the
-    old one: every ranked favourite is fair game.
     """
     rules = config.get("upset_watch") or {}
     if not rules or (game.get("_league") or {}).get("key") not in (rules.get("leagues") or []):
@@ -1314,17 +1324,31 @@ def upset_side(game, config):
         return ""
     if any(_matches(game[favourite], n) for n in rules.get("never_the_favourite") or []):
         return ""
-    # And the general case the lists above were two hand-written instances of:
-    # if the page is backing the favourite, its defeat is not a result to
-    # celebrate. His words -- the upset colour follows the same logic as why
-    # the game is on the page at all. A ranked Big Ten side in a
-    # non-conference game has the stripe because he is rooting for it, and
-    # Louisville has it because he put it on the rooting-for list; neither
-    # losing is an upset he was waiting for. A rival or his own team pulling
-    # the upset still lights up, because there the stripe is on the underdog.
-    if game.get("_backed") == favourite:
-        return ""
     return favourite
+
+
+def upset_side(game, config, backed=None):
+    """`upset_favourite`, unless the page is backing that favourite.
+
+    If the row is backing the favourite, its defeat is not a result to
+    celebrate. His words -- the upset colour follows the same logic as why the
+    game is on the page at all. A ranked Big Ten side in a non-conference game
+    has the stripe because he is rooting for it, and Louisville has it because
+    he put it on the rooting-for list; neither losing is an upset he was
+    waiting for. A rival or his own team pulling the upset still lights up,
+    because there the stripe is on the underdog.
+
+    `backed` overrides the stamped answer, for a stripe flipped by hand. The
+    live script runs this same comparison when he flips one.
+
+    Needs `_backed`, which `evaluate` stamps, so this cannot be asked of a
+    game that has not been through the filters. Without it the answer is the
+    old one: every ranked favourite is fair game.
+    """
+    favourite = upset_favourite(game, config)
+    if backed is None:
+        backed = game.get("_backed")
+    return "" if favourite and backed == favourite else favourite
 
 
 def live_upset_rule(game, config):
