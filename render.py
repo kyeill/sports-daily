@@ -95,11 +95,11 @@ h2 {
 }
 .row:last-child { border-bottom: none; }
 .row.tinted { border-left-color: var(--tint); }
-/* Press and hold a row for three seconds and the stripe goes to the other
+/* Press and hold a row and the stripe goes to the other
    team -- for the nights the rules have him on the wrong side. The hold needs
    to show it is working, and the thing it is about to change is the stripe
    itself, so that is what fills: the new colour climbs the left edge over the
-   three seconds and is simply there at the end. Nothing else appears, and a
+   hold and is simply there at the end. Nothing else appears, and a
    release before the end leaves no trace.
 
    `position: relative` on the row and nothing else: the fill is absolutely
@@ -114,7 +114,9 @@ h2 {
 .row.holding::before {
   content: ""; position: absolute; left: -3px; bottom: 0; width: 3px;
   background: var(--hold, var(--ink));
-  animation: hold-fill 3s linear forwards;
+  /* The length comes from the script, which owns the timer -- one number, so
+     the fill cannot finish early or late if the hold is ever retimed. */
+  animation: hold-fill var(--hold-for, 2s) linear forwards;
 }
 @keyframes hold-fill { from { height: 0; } to { height: 100%; } }
 /* He has said no slide or swipe animations; this is not one -- it is the

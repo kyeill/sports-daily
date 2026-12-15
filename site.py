@@ -231,7 +231,7 @@ APP_JS = """
   // ---- flipping a stripe by hand -----------------------------------------
   // The rules get who he is rooting for right nearly always, and when they do
   // not it is for one game on one night -- a reason too particular to write a
-  // rule around. So: press and hold a row for three seconds and the stripe
+  // rule around. So: press and hold a row for a couple of seconds and the stripe
   // goes to the other team. Hold it again to put it back.
   //
   // The orange follows, which is the point of it. `data-fav` is the side whose
@@ -246,7 +246,7 @@ APP_JS = """
   // his phone disagreeing with his own rules, which is exactly what he asked
   // for. It does mean a flip made on the phone is not on the desktop.
   var FLIPS = 'tints';
-  var HOLD_MS = 3000;
+  var HOLD_MS = 2000;   // his call: three felt long with a thumb held still
   var flips = {};
   try { flips = JSON.parse(localStorage.getItem(FLIPS) || '{}') || {}; } catch (e) { flips = {}; }
   // A game drops out of the window after a fortnight and its flip is dead
@@ -341,7 +341,11 @@ APP_JS = """
 
   function endHold() {
     if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
-    if (held) { held.classList.remove('holding'); held.style.removeProperty('--hold'); }
+    if (held) {
+      held.classList.remove('holding');
+      held.style.removeProperty('--hold');
+      held.style.removeProperty('--hold-for');
+    }
     held = null; holdAt = null;
   }
 
@@ -358,6 +362,9 @@ APP_JS = """
     // to automatic on a grey row has no colour to show, so the plain ink
     // stands in -- something has to move, or the hold looks dead.
     row.style.setProperty('--hold', colour ? '#' + colour : 'var(--ink)');
+    // The fill is told how long it has, so the bar and the timer are one
+    // number rather than two that have to be kept in step.
+    row.style.setProperty('--hold-for', (HOLD_MS / 1000) + 's');
     row.classList.add('holding');
     holdTimer = setTimeout(function () {
       var target = held;

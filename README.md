@@ -528,13 +528,18 @@ fills in from here rather than appearing on the archive.
 
 ### Flipping a stripe by hand
 
-**Press and hold a row for three seconds and the stripe goes to the other
-team. Hold it again to put it back.** For the nights the rules have him on the
-wrong side for a reason too particular to write a rule around.
+**Press and hold a row for two seconds and the stripe goes to the other team.
+Hold it again to put it back.** For the nights the rules have him on the wrong
+side for a reason too particular to write a rule around.
 
-The new colour climbs the left edge over the three seconds, so the press shows
-it is working, and the thing that moves is the thing about to change. Letting
-go early leaves no trace. A phone buzzes once when it takes.
+The new colour climbs the left edge over the hold, so the press shows it is
+working, and the thing that moves is the thing about to change. Letting go
+early leaves no trace. A phone buzzes once when it takes.
+
+Three seconds was the first try and his call was that it felt long with a
+thumb held still. `HOLD_MS` is the only number: the fill is told how long it
+has through `--hold-for`, so the bar cannot finish early or late if it is ever
+retimed again.
 
 A row the build already colours offers the other side, then automatic. A row
 the build left grey -- two rivals meeting, or nothing worth colouring -- has no
