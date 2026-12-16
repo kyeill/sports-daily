@@ -183,14 +183,22 @@ typical Sunday 13 of 13 games qualify.
 A December Sunday comes out at 2 games kept from 14.
 
 **MLB** — Tigers pinned, plus the AL Central and wild card races from July.
-**Only his own teams escape the blowout rule.** It used to spare the whole
-watchlist as well, rivals included, and that let a hand-written sheet entry
-put Louisville by thirty-four and Ohio State by forty-two on the page.
+**Only his own teams escape the blowout rule outright.** It used to spare the
+whole watchlist as well, rivals included, and that let a hand-written sheet
+entry put Louisville by thirty-four and Ohio State by forty-two on the page.
 **His call, and not to be undone:** naming a team in the sheet asks for that
 team's games, not for its cupcakes, so a watchlist game answers to the line
-like the rest of the card. A rival forty points clear of a visitor is not the
-loss he is watching for either. Michigan and Cornell are untouched by this,
-and Cornell is on `never_drop` besides.
+like the rest of the card. Michigan and Cornell are untouched by this, and
+Cornell is on `never_drop` besides.
+
+**A rival answers to the line in non-conference basketball only**
+(`spread_rivals: "non_conference"`, his call). The conference schedule *is*
+the rivalry -- the table moves, and an ugly night at Rutgers is still the Big
+Ten -- while November's cupcakes are nobody's idea of a game. Ohio State
+hosting Mississippi Valley State goes; Ohio State hosting Penn State stays at
+any number. Football says nothing, so its rivals keep the exemption whole.
+Rivals only: the rooting-for list has no conference carve-out, so Marquette by
+twenty-five over Xavier still goes.
 
 **Below the top division is off the page.** `exclude_lower_division` was a
 basketball rule and is now a football one too: an FCS visitor on a Power Four
