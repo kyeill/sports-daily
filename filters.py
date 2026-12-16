@@ -2683,13 +2683,19 @@ def _mark_off_saturday(block, config, key):
     start = block[0].get("start_local")
     if not start or start.weekday() == SATURDAY:
         return
-    if len(block) < (rules.get("min_games") or 0):
+    # Counted on the rows a reader can see. The hidden upset-watch rows are
+    # all ranked favourites, so counting them could make a "Ranked" half of
+    # nothing but hidden rows -- which hides, leaving "Basketball | Various"
+    # standing alone over the whole card (12/22).
+    shown = [g for g in block if not g.get("_lurk")]
+    if len(shown) < (rules.get("min_games") or 0):
         return
     rest = [g for g in block
             if not (g.get("postseason")
                     or any(t.get("rank") for t in (g["home"], g["away"])))]
+    seen_rest = [g for g in rest if not g.get("_lurk")]
     least = rules.get("min_each") or 0
-    if len(rest) < least or len(block) - len(rest) < least:
+    if len(seen_rest) < least or len(shown) - len(seen_rest) < least:
         return
     for game in rest:
         game["_various"] = True

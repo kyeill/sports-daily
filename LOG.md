@@ -1,3 +1,13 @@
+## 2026-12-16 — a weekday basketball split counts only the rows you can see
+
+Off a Saturday the basketball splits into "Basketball | Ranked" and
+"Basketball | Various" when there are five games and two on each side. The
+count included the hidden upset-watch rows -- ranked favourites the filters
+dropped -- so a day like 12/22 could split into a Ranked half of nothing but
+hidden rows. That half hides with its rows, and "Basketball | Various" stood
+alone over the whole card. Now only shown rows count; with too few, the card
+is one "Basketball" heading, and a revealed upset appears inside it.
+
 ## 2026-12-16 — FA Cup and Carabao Cup from the quarterfinals
 
 Both domestic cups showed Spurs, Arsenal and Chelsea in every round, and
@@ -6,8 +16,9 @@ slug is `quarterfinals` in both (checked on the 2025-26 Carabao and FA Cup
 rounds). The Carabao quarterfinals on 12/16-17 -- Palace v Sunderland,
 Liverpool v Bournemouth, Fleetwood v Everton -- appear under Soccer.
 
-A lopsided price still sends a tie to National (`highlight_demote_odds`,
--200), as for the rest of the cup.
+All of them land in Soccer. A lopsided price (`highlight_demote_odds`,
+-200) only takes the Highlights wash off; it no longer moves a match to
+National. (This entry first said otherwise -- corrected.)
 
 ## 2026-12-16 — FCS stays off when the FBS list will not load
 
