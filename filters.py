@@ -2721,6 +2721,7 @@ def split_windows(block, config, key, plain):
     # Lifted out before anything else, and kept out of the windows: these are
     # here because they are football rather than because of when they start,
     # and a kickoff window is the wrong thing to file them under.
+    whole = list(block)
     various = [g for g in block if g.get("_various")]
     if various:
         block = [g for g in block if not g.get("_various")]
@@ -2736,6 +2737,15 @@ def split_windows(block, config, key, plain):
         # later anyway.
         if rules.get("ranked_title") and tail and len(groups) == 1                 and groups[0][0] == plain:
             groups = [("%s | Ranked" % plain, groups[0][1])]
+        # VARIOUS says "the rest", and needs something beside it to be the
+        # rest of. Alone -- a weekday of nothing but minor bowls, or beside
+        # headings whose rows are all hidden upset-watch ones -- it is simply
+        # the sport.
+        # The hidden rows join it rather than keep a heading of their own,
+        # so one that is revealed does not bring a second "Football" with it.
+        if tail and not any(any(not g.get("_lurk") for g in rows)
+                            for _, rows in groups):
+            return [(plain, whole)]
         return groups + tail
 
     if not block or not groups:
@@ -3392,7 +3402,15 @@ def both_top_division(game, league):
     ids = fbs_team_ids(league)
     if not ids:
         return _feed_says_top(game, league)
-    return all(str(t.get("id")) in ids for t in (game["home"], game["away"]))
+    # A side still to be decided -- "TBD", id -2, a playoff quarterfinal
+    # waiting on the first round -- is on no list, and must not count against
+    # the game: the Fiesta Bowl quarterfinal was dropped for it.
+    return all(str(t.get("id")) in ids or _undecided(t) for t in (game["home"], game["away"]))
+
+
+def _undecided(team):
+    """A placeholder side ESPN has not filled in yet."""
+    return str(team.get("id") or "").startswith("-") or (team.get("name") or "") in ("TBD", "TBA")
 
 
 _fbs_cache = {}

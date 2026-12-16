@@ -1,3 +1,21 @@
+## 2026-12-16 — a lone Various is just the sport; TBD no longer hides a playoff game
+
+**Various needs something beside it.** "Football | Various" or "Basketball |
+Various" with no other visible heading of that sport now reads plain
+"Football" / "Basketball", any day of the week -- a weekday of nothing but
+minor bowls, say. Hidden upset-watch rows of the same sport fold into that one
+section, so revealing one never brings a second "Football" heading with it.
+
+**A TBD side dropped the CFP quarterfinals.** `both_top_division` wanted both
+sides on the FBS list, and the placeholder ESPN uses for a side still to be
+decided (id -2, "TBD") is on no list -- so the Fiesta, Cotton, Peach and Rose
+quarterfinals were filtered out until the first round filled them in, and the
+Fiesta one sat in a hidden section of its own. An undecided side now passes.
+
+Checked on the full 16-day build: one heading per sport except where there is
+a real split (12/18 CFP + bowls; 12/19 Saturday windows), and all four
+quarterfinals kept.
+
 ## 2026-12-16 — a weekday basketball split counts only the rows you can see
 
 Off a Saturday the basketball splits into "Basketball | Ranked" and
