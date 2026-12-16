@@ -841,10 +841,11 @@
           },
           {
             "round": [
+              "quarterfinals",
               "semifinals",
               "final"
             ],
-            "note": "Cup Semi/Final"
+            "note": "Cup QF/Semi/Final"
           }
         ]
       },
@@ -883,10 +884,11 @@
           },
           {
             "round": [
+              "quarterfinals",
               "semifinals",
               "final"
             ],
-            "note": "Cup Semi/Final"
+            "note": "Cup QF/Semi/Final"
           }
         ]
       },
