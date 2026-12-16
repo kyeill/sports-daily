@@ -1,3 +1,31 @@
+## 2026-12-16 — FCS stays off when the FBS list will not load
+
+The FBS team list comes from ESPN's core API. When that fetch failed the
+division rules switched off and let everything through, so the FCS bracket
+and the Celebration Bowl could reach the page. Now:
+
+* every list that arrives is saved to `output/history/division-<league>-<group>.json`,
+  committed with the history, and a failed fetch reads that instead;
+* with no saved list either, a college football game that only the FCS feed
+  (groups=81) carried is left off. FBS against FCS passes, as before.
+
+Basketball's Division I list gets the same saved copy; with nothing at all
+it still lets everything through, as its config comment intends.
+
+Checked with the core API blocked: the FCS semifinals (12/19) and the FCS
+final (1/11) are off, the playoff and bowls unchanged. And with a faked
+fetch: saved on success, read back on failure.
+
+## 2026-12-16 — a rival's bowl goes under Various too, at the top
+
+A rival's bowl (Ohio State, Michigan State, Notre Dame) was still taking
+the main Football heading, because the Highlights branch of `section_of`
+answers before the bowl rule. It now sends a non-playoff college postseason
+game to Various like any other bowl. The Highlights wash it keeps is what
+puts it first in that list, whatever its kickoff: Ohio State at 8pm reads
+above the noon and 3pm bowls. A rival in the playoff stays in the main
+Football heading.
+
 ## 2026-12-16 — every non-playoff bowl goes under Football | Various
 
 The main Football heading took a bowl with a ranked team, a Big Ten team or
