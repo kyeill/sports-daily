@@ -1217,8 +1217,7 @@ things:
 
 * ranked college football in the regular season
 * the CFP in full
-* a bowl only if it has a Big Ten team, a ranked team, or Power Four on both
-  sides -- the rest of the bowl slate goes to National
+* every other bowl, ranked or not, under its own heading, Football | Various
 * the NFL's standalone windows, and its playoffs
 
 **Basketball**

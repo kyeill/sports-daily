@@ -1,3 +1,17 @@
+## 2026-12-16 — every non-playoff bowl goes under Football | Various
+
+The main Football heading took a bowl with a ranked team, a Big Ten team or
+Power Four on both sides -- the Alamo, Citrus, Music City, Gator, Sun, Las
+Vegas, ReliaQuest, Holiday, Independence and Gasparilla this year -- and the
+rest went to Various. Now only the College Football Playoff keeps the main
+heading; every other bowl is Various. `bowl_in_football` is gone with it.
+
+The FCS bracket was Various already and stays there. A rival's bowl still
+follows the Highlights rules, as before.
+
+Checked on the 30 days from 12/15: the only college postseason games outside
+Various are the eight CFP games.
+
 ## 2026-12-08 — where a Big Ten side stands, in two sports of the three
 
     Michigan        14th (3-6, 4 GB)

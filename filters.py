@@ -2326,20 +2326,6 @@ def _both_power(game, league, wanted):
     return all(any(w.lower() in (c or "").lower() for w in wanted) for c in confs)
 
 
-def bowl_in_football(game, league):
-    """A bowl worth putting with the football, rather than in National.
-
-    A Big Ten team, a ranked team, or Power Four against Power Four. The rest
-    of the bowl slate is filler and goes to National.
-    """
-    if any(t.get("rank") for t in (game["home"], game["away"])):
-        return True
-    rules = league.get("include") or {}
-    if matching_conference(game, rules.get("conferences")):
-        return True
-    return _both_power(game, league, rules.get("power_conferences") or [])
-
-
 # National mixes every sport, so it runs in two halves: the things that are
 # an event in themselves, then the ordinary nightly slate. Each half is in
 # start-time order; this list only breaks a tie between two games starting the
@@ -3329,9 +3315,11 @@ def section_of(game, config):
     if label == "College Football":
         # Every bowl, as with every regular-season game: it is football and it
         # goes with the football. The filler used to go to National, which put
-        # one game below the whole page on a December afternoon.
+        # one game below the whole page on a December afternoon. Only the
+        # playoff takes the main heading; every other bowl -- ranked, Power
+        # Four, whoever -- goes under Football | Various (asked 2026-12-16).
         if game.get("postseason"):
-            if not (is_cfp(game) or bowl_in_football(game, league)):
+            if not is_cfp(game):
                 game["_various"] = True
             return "Football"
         if ranked:
