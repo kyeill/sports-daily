@@ -2683,13 +2683,19 @@ def _mark_off_saturday(block, config, key):
     start = block[0].get("start_local")
     if not start or start.weekday() == SATURDAY:
         return
-    if len(block) < (rules.get("min_games") or 0):
+    # Counted on the rows a reader can see. The hidden upset-watch rows are
+    # all ranked favourites, so counting them could make a "Ranked" half of
+    # nothing but hidden rows -- which hides, leaving "Basketball | Various"
+    # standing alone over the whole card (12/22).
+    shown = [g for g in block if not g.get("_lurk")]
+    if len(shown) < (rules.get("min_games") or 0):
         return
     rest = [g for g in block
             if not (g.get("postseason")
                     or any(t.get("rank") for t in (g["home"], g["away"])))]
+    seen_rest = [g for g in rest if not g.get("_lurk")]
     least = rules.get("min_each") or 0
-    if len(rest) < least or len(block) - len(rest) < least:
+    if len(seen_rest) < least or len(shown) - len(seen_rest) < least:
         return
     for game in rest:
         game["_various"] = True
@@ -2715,6 +2721,7 @@ def split_windows(block, config, key, plain):
     # Lifted out before anything else, and kept out of the windows: these are
     # here because they are football rather than because of when they start,
     # and a kickoff window is the wrong thing to file them under.
+    whole = list(block)
     various = [g for g in block if g.get("_various")]
     if various:
         block = [g for g in block if not g.get("_various")]
@@ -2730,6 +2737,15 @@ def split_windows(block, config, key, plain):
         # later anyway.
         if rules.get("ranked_title") and tail and len(groups) == 1                 and groups[0][0] == plain:
             groups = [("%s | Ranked" % plain, groups[0][1])]
+        # VARIOUS says "the rest", and needs something beside it to be the
+        # rest of. Alone -- a weekday of nothing but minor bowls, or beside
+        # headings whose rows are all hidden upset-watch ones -- it is simply
+        # the sport.
+        # The hidden rows join it rather than keep a heading of their own,
+        # so one that is revealed does not bring a second "Football" with it.
+        if tail and not any(any(not g.get("_lurk") for g in rows)
+                            for _, rows in groups):
+            return [(plain, whole)]
         return groups + tail
 
     if not block or not groups:
@@ -3386,7 +3402,15 @@ def both_top_division(game, league):
     ids = fbs_team_ids(league)
     if not ids:
         return _feed_says_top(game, league)
-    return all(str(t.get("id")) in ids for t in (game["home"], game["away"]))
+    # A side still to be decided -- "TBD", id -2, a playoff quarterfinal
+    # waiting on the first round -- is on no list, and must not count against
+    # the game: the Fiesta Bowl quarterfinal was dropped for it.
+    return all(str(t.get("id")) in ids or _undecided(t) for t in (game["home"], game["away"]))
+
+
+def _undecided(team):
+    """A placeholder side ESPN has not filled in yet."""
+    return str(team.get("id") or "").startswith("-") or (team.get("name") or "") in ("TBD", "TBA")
 
 
 _fbs_cache = {}
