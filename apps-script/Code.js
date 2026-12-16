@@ -45,6 +45,23 @@ function setFlipToken(value) {
   return 'stored (' + token.length + ' chars)';
 }
 
+/**
+ * The editor cannot pass an argument to a function you run from the menu, so
+ * this is the one you run.
+ *
+ *   1. Replace PUT-YOUR-SECRET-HERE below with the secret you were given --
+ *      the SAME string that goes on the end of the address on each device.
+ *      The capitals are a placeholder, not a value: do not run it as it is.
+ *   2. Save, choose storeMyToken in the function box at the top, and Run.
+ *      It should answer "stored (NN chars)".
+ *   3. Put PUT-YOUR-SECRET-HERE back and save, so this copy matches the one
+ *      in the repo. The token is already stored; blanking the line here does
+ *      not undo it.
+ */
+function storeMyToken() {
+  return setFlipToken('PUT-YOUR-SECRET-HERE');
+}
+
 function checkFlipToken(given) {
   var want = PropertiesService.getScriptProperties().getProperty('flipToken');
   return !!want && String(given || '') === want;

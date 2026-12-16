@@ -621,17 +621,23 @@ in -- the one with the `Teams` tab.
 1. Open that Sheet, then **Extensions -> Apps Script**.
 2. Delete whatever is in the editor and paste the whole of
    `apps-script/Code.js` from this repo. Save.
-3. **Choose a secret** -- any long random string, 16 characters or more. It is
-   yours to invent; do not paste the example. In the editor's function box
-   pick `setFlipToken`, and first change the line in the file to your secret,
-   e.g. `setFlipToken('<the secret you chose>')`, then run it once.
+3. In `storeMyToken` near the top, replace `PUT-YOUR-SECRET-HERE` with the
+   token (32 random characters, already generated and kept in the gitignored
+   `secrets.json` as `flips_token` -- it is never in this repo). Save, pick
+   `storeMyToken` in the function box, Run. It answers `stored (32 chars)`.
+   Then put `PUT-YOUR-SECRET-HERE` back and save: the token is stored, and
+   blanking the line does not undo it.
 4. **Deploy -> New deployment -> Web app**, Execute as **Me**, Who has access
-   **Anyone**. Copy the `/exec` URL it gives you and send it to me -- it goes
+   **Anyone**. Copy the `/exec` URL it gives you and send it over -- it goes
    in `config.json` and is safe in the public repo, because it can do one
    thing and refuses without the token.
 5. On each device, open the page once at
-   `https://kyeill.github.io/sports-daily/#key=<your secret>`. It says
+   `https://kyeill.github.io/sports-daily/#key=<the token>`. It says
    `Sync on` and forgets the address.
+
+The token is a secret like any other: it can write that one tab, and nothing
+else. If it ever leaks, run `storeMyToken` again with a new one and re-open
+the keyed address on each device.
 
 The `Flips` tab makes itself on the first write. `selftest()` in the editor
 writes a row, proves an older write is refused, reverts it and tidies up.
