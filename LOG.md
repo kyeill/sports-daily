@@ -1,3 +1,10 @@
+## 2026-12-16 — Bournemouth, not AFC Bournemouth
+
+ESPN's `location` for the club is "AFC Bournemouth", and the suffix rule in
+`_label` only takes FC/CF/SC off the END of a name (so "FC Dallas" keeps its
+FC). A one-line `team_names` entry instead of a rule: "AFC Wimbledon" and
+the like are what those clubs are actually called.
+
 ## 2026-12-16 — a lone Various is just the sport; TBD no longer hides a playoff game
 
 **Various needs something beside it.** "Football | Various" or "Basketball |
