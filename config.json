@@ -24,7 +24,7 @@
     "_comment": "Where a stripe he flipped by hand is shared between his devices. Same Sheet as the rooting list, a tab of its own: Game | Matchup | Side | At | Changed, written only by apps-script/Code.js. BOTH VALUES HERE ARE PUBLIC AND SAFE: the page reads the tab over Google's CSV endpoint, which needs no credentials, and the endpoint below can do one thing and refuses to do it without a token. The token is never in this repo -- it is pasted into each device once, as #key=... on the end of the address. Leave endpoint empty and the page still READS every flip; only writing waits on it.",
     "sheet_id": "1yLrd2BOhtLqS0YZLGBlBlDiypMhGjNJ5nw8fVs1nZu0",
     "tab": "Flips",
-    "endpoint": ""
+    "endpoint": "https://script.google.com/macros/s/AKfycbyEXrgtM54D6yaxrXYyQCC-3_U5vUyxH0EeAHT6zLnf2Noq2cvw2F5BeVE0XoQA7cgVDw/exec"
   },
   "_never_name_events_comment": "Events that always take their location, whatever the bracket tests make of them. The Acrisure Series passes because a championship game sits at the end of six days of pool play, and it is a showcase rather than a tournament.",
   "never_name_events": [
