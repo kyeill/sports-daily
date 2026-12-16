@@ -1823,10 +1823,11 @@ def _spread_limit(game, league):
 def is_blowout(game, league):
     """A game nobody expects to be competitive, and no reason to keep it.
 
-    Only ever applied to the ordinary sections: your own teams and the
-    highlights are never dropped for being lopsided, and neither is the
-    watchlist: a rival's game is on the page for the rivalry, and a bad
-    visitor does not take that away.
+    Only his own teams are exempt, whose bad weeks are still theirs.
+    Everything else answers to the line, the sheet's own additions included
+    -- naming Louisville asks for Louisville's games, not for Louisville by
+    thirty, and a rival forty points clear of a visitor is not the loss he is
+    watching for either.
 
     Judged on what was known BEFORE the game, always. ESPN deletes the odds
     the moment a game ends, and the final margin was standing in for them --
@@ -2125,7 +2126,11 @@ def evaluate(game, league, config):
     if config.get("exclude_exhibitions", True) and is_exhibition(game):
         keep = False
 
-    if tier == "interest" and is_blowout(game, league):
+    # The watchlist used to be exempt from this along with the favourites,
+    # rivals included. His call, and not to be undone: a team written into
+    # the sheet by hand brings its games onto the page, and those games still
+    # have to be worth watching. Only his own teams are spared now.
+    if not fav_hit and is_blowout(game, league):
         keep = False
 
     # Named in `never_drop`, and that is the end of the argument. Last, so it

@@ -141,10 +141,11 @@ standings, not typed in.
 | `show_records` | W-L beside team names |
 | `timezone` | IANA name, `All` scope only |
 
-Favorites and watchlist teams are **always** kept regardless of the options —
-the rules only ever add games, never subtract. The **one exception** is
-`exclude_exhibitions` (on by default): preseason games and friendlies are
-dropped everywhere, even for a favorite, because nothing is at stake. A blank cell means "leave it
+Favorites are **always** kept regardless of the options — the rules only ever
+add games, never subtract. The **exceptions** are two. `exclude_exhibitions`
+(on by default): preseason games and friendlies are dropped everywhere, even
+for a favorite, because nothing is at stake. And the blowout rule, which a
+watchlist team does *not* escape — see below. A blank cell means "leave it
 alone", never "turn it off".
 
 Edits land on the next run; the sheet is re-read every two hours (and always on
@@ -182,10 +183,14 @@ typical Sunday 13 of 13 games qualify.
 A December Sunday comes out at 2 games kept from 14.
 
 **MLB** — Tigers pinned, plus the AL Central and wild card races from July.
-**The blowout rule is for tier `interest` only.** A game kept by the
-watchlist keeps its place however one-sided the line is: a rival's game is on
-the page for the rivalry, and a bad visitor does not take that away. So is
-anything of his own, and Cornell is on `never_drop` besides.
+**Only his own teams escape the blowout rule.** It used to spare the whole
+watchlist as well, rivals included, and that let a hand-written sheet entry
+put Louisville by thirty-four and Ohio State by forty-two on the page.
+**His call, and not to be undone:** naming a team in the sheet asks for that
+team's games, not for its cupcakes, so a watchlist game answers to the line
+like the rest of the card. A rival forty points clear of a visitor is not the
+loss he is watching for either. Michigan and Cornell are untouched by this,
+and Cornell is on `never_drop` besides.
 
 **Below the top division is off the page.** `exclude_lower_division` was a
 basketball rule and is now a football one too: an FCS visitor on a Power Four
@@ -1204,13 +1209,14 @@ soccer, where Tottenham and Atlanta United appear across half a dozen
 competitions and the badge is the only way to tell the Carabao Cup from the
 league. **College hockey always names itself**, wherever it lands.
 
-**Lopsided games are dropped** from the ordinary sections: college football
-over **30** points, college basketball over **15** (`max_spread`). Three things
-survive it -- Syracuse always (`spread_exempt_teams`), college football's four
-Saturday marquee windows, FOX at noon, CBS at 3:30, NBC and ABC at 7:30
-(`spread_exempt_windows`), and anything in Main Slate or Highlights, which the
-rule never touches. On the 2026 opening Saturday that took college football
-from 26 games to 14.
+**Lopsided games are dropped**, wherever they would otherwise land: college
+football over **21** points between two Power Four sides and **14** against a
+visitor from outside them, college basketball over **15** and **10** on the
+same split (`max_spread`). Three things survive it -- his own teams, college
+football's four Saturday marquee windows, FOX at noon, CBS at 3:30, NBC and
+ABC at 7:30 (`spread_exempt_windows`), and any team named in
+`spread_exempt_teams`, which is empty today. On the 2026 opening Saturday the
+rule took college football from 26 games to 14.
 
 Window times allow an hour either side (`spread_window_minutes`): the slots
 drift a quarter-hour week to week, ABC's primetime moves between 7:30 and 8,
