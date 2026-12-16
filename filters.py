@@ -916,22 +916,24 @@ def _same_conference(game):
     return bool(home) and home == away
 
 
-def rival_spared(game, league, rivals):
-    """True when a rival's game sits outside the blowout rule.
+def watch_spared(game, league, notable):
+    """True when a watchlist team's game sits outside the blowout rule.
 
-    His call, 2026-12-16: a rival answers to the line in a non-conference
-    college basketball game and nowhere else. The conference schedule IS the
-    rivalry -- the table moves, and an ugly night at Rutgers is still the Big
-    Ten -- while November's cupcakes are nobody's idea of a game. Football
-    says nothing, so its rivals keep the exemption whole.
+    His call, 2026-12-16, twice: a team he wrote into the sheet answers to the
+    line in a NON-CONFERENCE college basketball game and nowhere else.
+    "Preserve conference games (always)" -- the conference schedule is the
+    season, the table moves, and an ugly night at Rutgers is still the Big Ten,
+    while November's cupcakes are nobody's idea of a game. Said first of
+    rivals and then of the rooting-for list, so it is the watchlist entire.
+    Football says nothing, so its watchlist keeps the exemption whole.
 
-    `spread_rivals` on the league: absent or "never" spares them everywhere,
-    "non_conference" spares only their conference games, "always" spares
-    none.
+    `spread_watchlist` on the league: absent or "never" spares them
+    everywhere, "non_conference" spares only conference games, "always"
+    spares none.
     """
-    if not rivals:
+    if not notable:
         return False
-    mode = (league.get("spread_rivals") or "never").strip().lower()
+    mode = (league.get("spread_watchlist") or "never").strip().lower()
     if mode == "always":
         return False
     if mode == "non_conference":
@@ -1857,12 +1859,12 @@ def _spread_limit(game, league):
 def is_blowout(game, league):
     """A game nobody expects to be competitive, and no reason to keep it.
 
-    His own teams are exempt, whose bad weeks are still theirs, and a rival
-    as far as `spread_rivals` says -- in basketball, its conference games.
-    Everything else answers to the line, the sheet's own additions included:
-    naming Louisville asks for Louisville's games, not for Louisville by
-    thirty, and a rival forty points clear of a visitor in November is not the
-    loss he is watching for either.
+    His own teams are exempt, whose bad weeks are still theirs, and a
+    watchlist team as far as `spread_watchlist` says -- in basketball, its
+    conference games. Everything else answers to the line, the sheet's own
+    additions included: naming Louisville asks for Louisville's games, not for
+    Louisville by thirty, and a rival forty points clear of a visitor in
+    November is not the loss he is watching for either.
 
     Judged on what was known BEFORE the game, always. ESPN deletes the odds
     the moment a game ends, and the final margin was standing in for them --
@@ -2161,12 +2163,12 @@ def evaluate(game, league, config):
     if config.get("exclude_exhibitions", True) and is_exhibition(game):
         keep = False
 
-    # The watchlist used to be exempt from this along with the favourites,
-    # rivals included. His call, and not to be undone: a team written into
-    # the sheet by hand brings its games onto the page, and those games still
-    # have to be worth watching. His own teams are spared, and a rival as far
-    # as its league says -- see `rival_spared`.
-    if (not fav_hit and not rival_spared(game, league, rivals)
+    # The watchlist used to be exempt from this along with the favourites.
+    # His call, and not to be undone: a team written into the sheet by hand
+    # brings its games onto the page, and those games still have to be worth
+    # watching. His own teams are spared, and a watchlist team as far as its
+    # league says -- see `watch_spared`.
+    if (not fav_hit and not watch_spared(game, league, notable)
             and is_blowout(game, league)):
         keep = False
 

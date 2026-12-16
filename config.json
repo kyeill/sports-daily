@@ -528,8 +528,8 @@
         "both_power": 15,
         "mismatch": 10
       },
-      "spread_rivals": "non_conference",
-      "_spread_rivals_comment": "His call: a rival may be dropped for the line in a NON-CONFERENCE game only. The conference schedule is the rivalry -- the table moves, and an ugly night at Rutgers is still the Big Ten. Football says nothing here, so its rivals keep the exemption whole.",
+      "spread_watchlist": "non_conference",
+      "_spread_watchlist_comment": "His call, said twice: a team he wrote into the sheet -- rival, rooting-for, any of them -- may be dropped for the line in a NON-CONFERENCE game only. Conference games are preserved always: the table moves, and an ugly night at Rutgers is still the Big Ten. Football says nothing here, so its watchlist keeps the exemption whole.",
       "tint_grey_unless": [
         "ranked",
         "spread"
