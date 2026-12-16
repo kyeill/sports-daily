@@ -565,11 +565,76 @@ flipped row can never show a stripe on one team and call the other an upset
 victim -- the disagreement this whole pairing exists to prevent.
 
 Kept in `localStorage` under `tints`, keyed by ESPN's game id, which does not
-change -- so a flip outlives every rebuild. Pruned at ninety days. **It lives
-on the device**: nothing is sent anywhere and the build never learns of it, so
-a flip made on his phone is not on his desktop. Making it follow him would
-mean the page writing to a sheet, which would mean a write token in a public
-page.
+change -- so a flip outlives every rebuild. Pruned at ninety days.
+
+### The same flips on every device
+
+A flip used to live on the one device that made it. It now goes to a `Flips`
+tab on the same Sheet the rooting list comes from, and every device reads it
+back.
+
+**The page can read a Sheet by itself.** Google's CSV endpoint answers any
+origin and needs no credentials -- `fetch` from `kyeill.github.io` to
+`docs.google.com/.../gviz/tq?tqx=out:csv` returns the rows, checked in a real
+browser. That half costs nothing and needs no secret.
+
+**It cannot write one**, so `apps-script/Code.js` does that half. It is a web
+app bound to the Sheet with one action, `flip`, guarded by a token. There is
+no read action and no listing: the page already reads the tab the public way,
+so the script never has to hand anything out.
+
+**The token is not in the page, the repo, or any file here.** It is pasted
+into each device once, as `#key=...` on the end of the address, and lives in
+that device's own storage from then on. A fragment is never sent to a server,
+so unlike a `?query` it cannot turn up in a log, and the page takes it out of
+the address bar immediately. The stamp under the date says `Sync on` for two
+and a half seconds, which is the only acknowledgement in the whole feature.
+
+**A device with no key is not broken.** It reads every flip made elsewhere and
+can still flip for itself; those flips are marked `dirty` and go up the moment
+a key is pasted.
+
+Both halves are last-write-wins on a millisecond stamp, and the script refuses
+a write older than the row it would replace -- so two devices out of step
+settle instead of taking turns overwriting each other. The cost of that guard
+is that a device whose clock is badly behind cannot overwrite a newer row.
+
+Taking a flip back off is **written down**, as `Side: auto`, rather than
+deleted. A device that still remembers the flip needs something NEWER than it
+to learn the flip is gone, and an absent row says nothing at all.
+
+`flips_sheet` in `config.json` holds the sheet id, the tab and the endpoint.
+Leave `endpoint` empty and the page still *reads* every flip; only writing
+waits on it. Empty the sheet id too and the whole thing is dormant -- the page
+behaves exactly as it did when a flip lived on one device.
+
+**The service worker leaves both calls alone.** The read carries a
+cache-buster, so caching it would grow the store by a row every sync, and a
+cached `ok` replayed for a write that never left the device would be a lie the
+page tells itself.
+
+#### Setting it up (Kyle)
+
+Once, and only ever once. **Where:** the Google Sheet the rooting list lives
+in -- the one with the `Teams` tab.
+
+1. Open that Sheet, then **Extensions -> Apps Script**.
+2. Delete whatever is in the editor and paste the whole of
+   `apps-script/Code.js` from this repo. Save.
+3. **Choose a secret** -- any long random string, 16 characters or more. It is
+   yours to invent; do not paste the example. In the editor's function box
+   pick `setFlipToken`, and first change the line in the file to your secret,
+   e.g. `setFlipToken('<the secret you chose>')`, then run it once.
+4. **Deploy -> New deployment -> Web app**, Execute as **Me**, Who has access
+   **Anyone**. Copy the `/exec` URL it gives you and send it to me -- it goes
+   in `config.json` and is safe in the public repo, because it can do one
+   thing and refuses without the token.
+5. On each device, open the page once at
+   `https://kyeill.github.io/sports-daily/#key=<your secret>`. It says
+   `Sync on` and forgets the address.
+
+The `Flips` tab makes itself on the first write. `selftest()` in the editor
+writes a row, proves an older write is refused, reverts it and tidies up.
 
 Four things the row carries so none of this needs a rebuild or a request:
 `data-tint-home` / `data-tint-away` (both colours), `data-backs`, and
@@ -1364,6 +1429,7 @@ today's standings, so a backdated run shows a race that reflects now, not then.
 | `render.py` | the HTML page (light/dark aware, no external assets) |
 | `config.json` | sheet id, league list, network names — rarely touched |
 | `make_template.py` | regenerates `sports-daily-control.xlsx` |
+| `apps-script/Code.js` | the only thing that can WRITE the Flips tab; lives in the Sheet's own editor |
 | `run-daily.cmd` | what the scheduled task runs; appends to `run.log` |
 | `register-task.ps1` | one-time task registration (needs an elevated shell) |
 | `cache/` | raw ESPN JSON (30 min), sheet CSVs, team lists (a week) |

@@ -32,6 +32,18 @@ SITE = os.path.join(HERE, "output", "site")
 BG = (0x16, 0x16, 0x1A)
 FG = (0xE0, 0x83, 0x4F)
 
+
+def _flips(config):
+    """Where the page reads and writes his stripe flips, or {} if nowhere.
+
+    Both values go into the public page, and both are safe there. The sheet id
+    is already in this repo and the sheet is readable by link -- that is how
+    the build reads the rooting list in the first place. The endpoint can do
+    exactly one thing and refuses to do it without a token, which is never in
+    the page, the repo or this file: he pastes it into each device once.
+    """
+    return config.get("flips_sheet") or {}
+
 APP_CSS = """
 .days {
   position: sticky; top: 0; z-index: 5; display: flex; gap: 6px;
@@ -247,6 +259,13 @@ APP_JS = """
   // for. It does mean a flip made on the phone is not on the desktop.
   var FLIPS = 'tints';
   var HOLD_MS = 2000;   // his call: three felt long with a thumb held still
+  // Where the flips are shared. Empty strings mean no sheet is set up, and
+  // everything below quietly does nothing -- the page works exactly as it did
+  // when a flip lived on one device only.
+  var FLIP_SHEET = '%%FLIPSHEET%%';
+  var FLIP_TAB = '%%FLIPTAB%%';
+  var FLIP_URL = '%%FLIPURL%%';
+  var FLIPKEY = 'flipkey';
   var flips = {};
   try { flips = JSON.parse(localStorage.getItem(FLIPS) || '{}') || {}; } catch (e) { flips = {}; }
   // A game drops out of the window after a fortnight and its flip is dead
@@ -268,7 +287,12 @@ APP_JS = """
   // build's answer.
   function backing(row) {
     var flip = flips[row.dataset.game];
-    return flip ? flip.side : (row.dataset.backs || '');
+    // A flip with no side is him having taken one back OFF, which is a thing
+    // that has to be written down rather than forgotten: the other device
+    // still remembers the flip, and only something newer can tell it not to.
+    // Here it means the same as never having flipped -- the build's answer.
+    if (flip && flip.side) { return flip.side; }
+    return row.dataset.backs || '';
   }
 
   // Paint a row to match whoever it is backing. Called on load for the
@@ -308,9 +332,11 @@ APP_JS = """
 
   function flipRow(row) {
     var side = nextSide(row);
-    if (side === null || side === (row.dataset.backs || '')) { delete flips[row.dataset.game]; }
-    else { flips[row.dataset.game] = { side: side, at: Date.now() }; }
+    var back = (side === null || side === (row.dataset.backs || ''));
+    var entry = { side: back ? '' : side, at: Date.now() };
+    flips[row.dataset.game] = entry;
     saveFlips();
+    pushFlip(row.dataset.game, entry, rowLabel(row));
     paintRow(row);
     remood(row);
     // A game in progress needs the period to judge how close is close, and
@@ -424,6 +450,180 @@ APP_JS = """
       });
   }
 
+  // ---- the same flips on every device -------------------------------------
+  //
+  // The page can READ a Google Sheet by itself: the CSV endpoint answers any
+  // origin and needs no credentials, which is how the build reads the rooting
+  // list. It cannot WRITE one, so an Apps Script web app does that half, and
+  // writing is the only thing it can do.
+  //
+  // The write token is NOT in this page. It is pasted once per device, as
+  // #key=... on the end of the address, and lives in that device's own
+  // storage from then on. A hash is never sent to any server, so it cannot
+  // turn up in a log the way a ?query would, and it is taken back out of the
+  // address bar immediately. A device with no key still reads every flip made
+  // elsewhere and can still flip for itself; it just keeps that to itself.
+  //
+  // Both halves are last-write-wins on a millisecond stamp, and the script
+  // refuses a write older than the row it would replace, so two devices out
+  // of step settle rather than take turns overwriting each other.
+
+  // Pasting the keyed address into a tab that is ALREADY open changes only
+  // the fragment, so nothing reloads and nothing would have noticed. The one
+  // moment he needs telling something worked is also the one moment the live
+  // poll is about to write over the only place there is to say it, so the
+  // acknowledgement holds the stamp for its two and a half seconds.
+  var ackUntil = 0;
+  function ackKey() {
+    var el = document.getElementById('updated');
+    if (!el) { return; }
+    var was = el.textContent;
+    ackUntil = Date.now() + 2500;
+    el.textContent = 'Sync on';
+    setTimeout(function () {
+      ackUntil = 0;
+      if (el.textContent === 'Sync on') { el.textContent = was; }
+    }, 2500);
+  }
+
+  window.addEventListener('hashchange', function () {
+    if (takeKeyFromHash()) { ackKey(); syncFlips(); }
+  });
+
+  function flipKey() {
+    try { return localStorage.getItem(FLIPKEY) || ''; } catch (e) { return ''; }
+  }
+
+  function takeKeyFromHash() {
+    var m = (location.hash || '').match(/^#key=(.+)$/);
+    if (!m) { return false; }
+    var key = decodeURIComponent(m[1]).trim();
+    try { localStorage.setItem(FLIPKEY, key); } catch (e) {}
+    try { history.replaceState(null, '', location.pathname + location.search); }
+    catch (e) { location.hash = ''; }
+    return !!key;
+  }
+
+  // "Michigan at Ohio State", for his eyes only: the Sheet is a column of
+  // nine-digit ids otherwise, and he is the one who has to read it.
+  function rowLabel(row) {
+    var away = row.querySelector('.t[data-side="away"]');
+    var home = row.querySelector('.t[data-side="home"]');
+    if (!away || !home) { return ''; }
+    return (away.textContent || '') + ' at ' + (home.textContent || '');
+  }
+
+  // A real CSV reader, because the Matchup column has a comma in it the first
+  // time two teams with commas in their names meet.
+  function csvRows(text) {
+    // The two line endings, spelled by code point. This is inside a Python
+    // string on the way out, and a backslash-n here would arrive as a real
+    // newline in the middle of a JavaScript quote.
+    var LF = String.fromCharCode(10), CR = String.fromCharCode(13);
+    var rows = [], row = [], field = '', quoted = false;
+    for (var i = 0; i < text.length; i++) {
+      var c = text.charAt(i);
+      if (quoted) {
+        if (c !== '"') { field += c; }
+        else if (text.charAt(i + 1) === '"') { field += '"'; i++; }
+        else { quoted = false; }
+      } else if (c === '"') { quoted = true; }
+      else if (c === ',') { row.push(field); field = ''; }
+      else if (c === LF) { row.push(field); rows.push(row); row = []; field = ''; }
+      else if (c !== CR) { field += c; }
+    }
+    if (field !== '' || row.length) { row.push(field); rows.push(row); }
+    return rows;
+  }
+
+  // The Flips tab as {gameId: {side, at}}. Anything that is not a plain game
+  // id, a known side and a sane stamp is dropped rather than trusted -- the
+  // id goes into a selector, and the Sheet is a text box he can type in.
+  function readFlips() {
+    var url = 'https://docs.google.com/spreadsheets/d/' + FLIP_SHEET
+      + '/gviz/tq?tqx=out:csv&headers=1&sheet=' + encodeURIComponent(FLIP_TAB)
+      + '&_=' + Date.now();
+    return fetch(url).then(function (r) {
+      if (!r.ok) { throw new Error('sheet ' + r.status); }
+      return r.text();
+    }).then(function (body) {
+      // A sheet that is not shared, or a tab that is not there, answers 200
+      // with a page rather than a row.
+      if (String(body).trim().charAt(0) === '<') { throw new Error('not csv'); }
+      var rows = csvRows(body);
+      if (!rows.length) { return {}; }
+      var head = rows[0].map(function (h) { return String(h).trim().toLowerCase(); });
+      var cGame = head.indexOf('game'), cSide = head.indexOf('side'),
+          cAt = head.indexOf('at');
+      if (cGame < 0 || cSide < 0 || cAt < 0) { throw new Error('no headers'); }
+      var out = {};
+      rows.slice(1).forEach(function (r) {
+        var id = String(r[cGame] || '').trim();
+        var side = String(r[cSide] || '').trim().toLowerCase();
+        var at = Number(String(r[cAt] || '').trim());
+        if (!/^[0-9]+$/.test(id)) { return; }
+        if (side !== 'home' && side !== 'away' && side !== 'auto') { return; }
+        if (!(at > 1500000000000)) { return; }
+        out[id] = { side: side === 'auto' ? '' : side, at: at };
+      });
+      return out;
+    });
+  }
+
+  function repaint(id) {
+    Array.prototype.forEach.call(
+      document.querySelectorAll('.row[data-game="' + id + '"]'), function (row) {
+        paintRow(row);
+        remood(row);
+      });
+  }
+
+  // One flip on its way out. Nothing is sent without a key, and a write that
+  // does not land is marked so the next sync tries it again -- a flip made in
+  // the car park has to survive the drive home.
+  function pushFlip(id, entry, label) {
+    if (!FLIP_URL || !FLIP_SHEET) { return; }
+    var key = flipKey();
+    if (!key) { entry.dirty = true; saveFlips(); return; }
+    var url = FLIP_URL + '?action=flip&token=' + encodeURIComponent(key)
+      + '&game=' + encodeURIComponent(id)
+      + '&side=' + (entry.side || 'auto')
+      + '&at=' + entry.at
+      + '&label=' + encodeURIComponent(label || '');
+    fetch(url).then(function (r) { return r.json(); }).then(function (reply) {
+      if (reply && reply.ok) { delete entry.dirty; }
+      else { entry.dirty = true; }
+      saveFlips();
+    }).catch(function () { entry.dirty = true; saveFlips(); });
+  }
+
+  // Read the sheet, take anything newer than what this device has, then send
+  // anything this device has that the sheet has not caught up with.
+  var syncing = false;
+  function syncFlips() {
+    if (!FLIP_SHEET || syncing) { return; }
+    syncing = true;
+    readFlips().then(function (remote) {
+      var moved = [];
+      Object.keys(remote).forEach(function (id) {
+        var mine = flips[id];
+        if (mine && !(remote[id].at > mine.at)) { return; }
+        flips[id] = remote[id];
+        moved.push(id);
+      });
+      if (moved.length) { saveFlips(); moved.forEach(repaint); }
+      Object.keys(flips).forEach(function (id) {
+        var mine = flips[id], theirs = remote[id];
+        if (mine.dirty || !theirs || mine.at > theirs.at) {
+          var row = document.querySelector('.row[data-game="' + id + '"]');
+          pushFlip(id, mine, row ? rowLabel(row) : '');
+        }
+      });
+    }).catch(function () {
+      // An unreachable sheet is not an empty sheet: nothing here changes.
+    }).then(function () { syncing = false; });
+  }
+
   // ---- live scores -------------------------------------------------------
   // ESPN's API sends Access-Control-Allow-Origin: *, so the page can ask it
   // directly, and cache-control: max-age=6 says they expect to be polled. The
@@ -502,7 +702,8 @@ APP_JS = """
     var el = document.getElementById('updated');
     var text = clockText(ms);
     if (!el || !text) { return; }
-    el.textContent = 'Updated ' + text;
+    // Not while the stamp is being borrowed to say a key landed.
+    if (!(Date.now() < ackUntil)) { el.textContent = 'Updated ' + text; }
     if (!store) { return; }
     try {
       Object.keys(localStorage).forEach(function (k) {
@@ -995,11 +1196,13 @@ APP_JS = """
   }
 
   document.addEventListener('visibilitychange', function () {
-    if (document.visibilityState === 'visible') { start(); }
+    if (document.visibilityState === 'visible') { start(); syncFlips(); }
     else if (live) { clearInterval(live); live = null; }
   });
   primeFromMemory();
   paintFlips();
+  if (takeKeyFromHash()) { ackKey(); }
+  syncFlips();
   (function () {
     var p = todayPanel();
     if (p) { resortWindows(p); sinkSoccer(p); }
@@ -1020,6 +1223,12 @@ self.addEventListener('activate', function (e) {
 });
 self.addEventListener('fetch', function (e) {
   if (e.request.method !== 'GET') { return; }
+  /* The Sheet and its writer are left to the browser. The read carries a
+     cache-buster, so caching it would grow the store by a row every sync, and
+     a cached "ok" replayed for a write that never left the device would be a
+     lie this page tells itself. */
+  if (e.request.url.indexOf('gviz/tq') > -1
+      || e.request.url.indexOf('script.google.com') > -1) { return; }
   e.respondWith(
     fetch(e.request).then(function (res) {
       var copy = res.clone();
@@ -1145,7 +1354,10 @@ def build(config, days=8, out=SITE):
         '</div><script>%s</script></body></html>'
     ) % (render.CSS, APP_CSS, "".join(tabs), "".join(panels),
          APP_JS.replace("%%BUILT%%", today.isoformat())
-                .replace("%%TZ%%", config.get("timezone", "America/New_York")))
+                .replace("%%TZ%%", config.get("timezone", "America/New_York"))
+                .replace("%%FLIPSHEET%%", _flips(config).get("sheet_id") or "")
+                .replace("%%FLIPTAB%%", _flips(config).get("tab") or "Flips")
+                .replace("%%FLIPURL%%", _flips(config).get("endpoint") or ""))
 
     manifest = {
         "name": "Sports Daily", "short_name": "Games",
