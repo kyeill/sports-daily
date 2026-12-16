@@ -1,3 +1,14 @@
+## 2026-12-16 — FA Cup and Carabao Cup from the quarterfinals
+
+Both domestic cups showed Spurs, Arsenal and Chelsea in every round, and
+everyone else from the semifinals. The quarterfinals now count too: ESPN's
+slug is `quarterfinals` in both (checked on the 2025-26 Carabao and FA Cup
+rounds). The Carabao quarterfinals on 12/16-17 -- Palace v Sunderland,
+Liverpool v Bournemouth, Fleetwood v Everton -- appear under Soccer.
+
+A lopsided price still sends a tie to National (`highlight_demote_odds`,
+-200), as for the rest of the cup.
+
 ## 2026-12-16 — FCS stays off when the FBS list will not load
 
 The FBS team list comes from ESPN's core API. When that fetch failed the
