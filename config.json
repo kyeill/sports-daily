@@ -1313,6 +1313,8 @@
       "key": "tgl",
       "path": "golf/tgl",
       "label": "TGL",
+      "team_label": "full",
+      "_team_label_comment": "His call: the row no longer says TGL, so the names have to carry the sport. ESPN's short form is Motor City against Boston -- two place names telling you nothing -- where the full ones are Motor City Golf Club and Boston Common Golf.",
       "sport": "Golf",
       "enabled": true,
       "_comment": "Simulator golf, two teams a match, so it reads like an ordinary league rather than a leaderboard. ESPN files two competitions on each event -- the triples session and the singles -- and only the first is read, which is what keeps a match to one row. Mondays and Tuesdays from late December to late February, on ESPN, ESPN2 or ABC.",

@@ -1288,6 +1288,13 @@ soccer, where Tottenham and Atlanta United appear across half a dozen
 competitions and the badge is the only way to tell the Carabao Cup from the
 league. **College hockey always names itself**, wherever it lands.
 
+**TGL says nothing and names itself.** Its rows used to carry a `TGL` badge
+and ESPN's short names, which read as "Motor City" against "Boston" -- two
+place names with nothing to say they are golf. His call: drop the badge
+(`QUIET_LEAGUES`) and print the full names instead (`team_label: "full"` on
+the league), so the row reads Boston Common Golf at Motor City Golf Club and
+carries the sport in the names.
+
 **Lopsided games are dropped**, wherever they would otherwise land: college
 football over **21** points between two Power Four sides and **14** against a
 visitor from outside them, college basketball over **15** and **10** on the
@@ -1334,6 +1341,20 @@ from live standings, so tier 3 maintains itself:
 
 Both sides of one game can qualify: when the division leader plays the wild card
 holder, the row carries both gaps.
+
+**A race team is rooted AGAINST, never for.** Every team this derives is one
+standing between his and a place -- the leader he is chasing, the chaser
+behind him, whoever holds the last spot -- so the stripe goes to whoever is
+playing them, the way it does for a rival. Until 2026-12-16 it went to the
+race team itself, which coloured the Bears on Christmas: the one team in that
+game he wanted beaten. **His call, and not to be undone.** The entry carries
+`against: True` rather than being matched on its note, because the note is the
+badge the row prints and a league can rename it (`race_spot_label`).
+
+When both sides want beating -- Green Bay at Chicago, the Bears leading the
+division while Green Bay sits on the list that hands its own stripe away --
+the row goes grey. There is no side of that to take, which is the same answer
+two rivals meeting have always had.
 
 ### The odds floor
 

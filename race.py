@@ -143,7 +143,14 @@ def derive(config, league, today=None):
         rival = (division[1] if len(division) > 1 else None) \
             if leader["team"] in seen else leader
         if rival and rival["team"] not in seen:
-            out.append({"team": rival["team"], "note": "Division Race"})
+            # `against`: every team this file names is one standing between
+            # his and a place -- the leader he is chasing, the chaser behind
+            # him, whoever holds the last spot. He is watching for them to
+            # lose, so the stripe belongs to whoever is playing them. Without
+            # this the page coloured the Bears on Christmas, which is the one
+            # team in that game he wanted beaten.
+            out.append({"team": rival["team"], "note": "Division Race",
+                        "against": True})
             seen.add(rival["team"])
 
     conference = [r for r in _seeded(rows) if r["conference"] == mine["conference"]]
@@ -152,7 +159,8 @@ def derive(config, league, today=None):
     target = by_seed.get(spots + 1 if mine.get("seed") == spots else spots)
     if target and target["team"] not in seen:
         out.append({"team": target["team"],
-                    "note": league.get("race_spot_label") or "Wild Card Race"})
+                    "note": league.get("race_spot_label") or "Wild Card Race",
+                    "against": True})
 
     return out
 

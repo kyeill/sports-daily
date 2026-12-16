@@ -651,6 +651,12 @@ def _label(team, config, league=None):
     for match, label in overrides.items():
         if match.lower() in name:
             return _plain(label)
+    # A league whose full names are the point. ESPN's short form leaves TGL as
+    # "Motor City" against "Boston", two place names with nothing to say they
+    # are golf -- and the row no longer names the league, so the name is the
+    # only thing that can. "Motor City Golf Club" says it on its own.
+    if league and (league.get("team_label") or "") == "full":
+        return _plain(team.get("name") or team.get("short") or "")
     # College and soccer teams are known by school or club, and ESPN's short
     # name abbreviates exactly that part -- "Boise St", "W Michigan", "Nottm
     # Forest". Its `location` is the same name written out. Pro teams are the
@@ -1112,14 +1118,15 @@ def _tint_target(game, sides, pinned, notable, rivals, config, league,
     # National rows and would otherwise go grey. Naming them on the league
     # rather than globally keeps the sports they are already handled in
     # untouched.
+    beaten = []
     for rule in ((config.get("tint_backs_opponent") or [])
                  + (league.get("tint_backs_opponent") or [])):
-        here = [t for t in sides
-                if any(_matches(t, n) for n in rule.get("teams") or [])]
-        if len(here) == 1:
-            other = [t for t in sides if t is not here[0]]
-            if other:
-                return other[0]
+        beaten.extend(t for t in sides if t not in beaten
+                      and any(_matches(t, n) for n in rule.get("teams") or []))
+    if len(beaten) == 1:
+        other = [t for t in sides if t is not beaten[0]]
+        if other:
+            return other[0]
 
     preferred = _preferred_sides(game, sides, league)
     named = [t for t in sides
@@ -1151,8 +1158,18 @@ def _tint_target(game, sides, pinned, notable, rivals, config, league,
         return rooting_for[0]
     if len(rooting_against) == 1 and not rooting_for:
         other = [t for t in sides if t is not rooting_against[0]]
+        # Unless the opponent is one he wants beaten too. Green Bay at
+        # Chicago on Christmas is both at once -- the Bears lead the division
+        # his Lions are chasing, and Green Bay is on the list that hands its
+        # stripe away -- and there is no side of that to take.
+        if other and other[0] in beaten:
+            return RIVAL_GREY
         if other:
             return other[0]
+    # Two of them in one game is the two-rivals standoff again: both are
+    # teams he wants beaten, and one of them cannot be.
+    if len(rooting_against) > 1 and not rooting_for:
+        return RIVAL_GREY
     if len(notable) == 1:
         return notable[0]
     if notable:
@@ -1984,7 +2001,14 @@ def evaluate(game, league, config):
         hits = [t for t in sides if _matches(t, entry.get("team"))]
         notable.extend(t for t in hits if t not in notable)
         note_key = (entry.get("note") or "").strip().lower()
-        if note_key == RIVAL_NOTE:
+        # A race entry is marked rather than matched on its wording: the note
+        # is the badge the row prints and a league may rename it
+        # (`race_spot_label`), so the meaning cannot live in the text. Every
+        # team race.py names is one standing between his and a place, which
+        # is the rooting-against relationship exactly.
+        if entry.get("against"):
+            rooting_against.extend(t for t in hits if t not in rooting_against)
+        elif note_key == RIVAL_NOTE:
             rivals.extend(t for t in hits if t not in rivals)
         elif note_key == ROOTING_FOR_NOTE:
             rooting_for.extend(t for t in hits if t not in rooting_for)
@@ -2269,11 +2293,14 @@ def _round_tag(game):
 # shelf is gone.
 SECTIONS = ("Highlights", "Soccer", "Football", "Basketball", "National")
 
-# The four he recognises on sight. Their name earns nothing on the detail
-# line: in the playoffs the round already says what the game is, and on an
-# ordinary national-TV night there is nothing to add, so the line goes away
-# entirely rather than printing the league back at him.
-QUIET_LEAGUES = ("NFL", "MLB", "NBA", "NHL")
+# Leagues that say nothing on the detail line. The four he recognises on
+# sight earn nothing by it: in the playoffs the round already says what the
+# game is, and on an ordinary national-TV night there is nothing to add, so
+# the line goes away entirely rather than printing the league back at him.
+# TGL is here for the opposite reason -- its teams are called Motor City Golf
+# Club and Boston Common Golf, so the names carry the sport themselves and a
+# "TGL" underneath is the third time of asking. His call.
+QUIET_LEAGUES = ("NFL", "MLB", "NBA", "NHL", "TGL")
 
 # Truly national: watchable without a local package. ESPN's own `national`
 # flag cannot be used -- it marks every NHL game (ESPN+ carries all
