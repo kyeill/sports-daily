@@ -1,3 +1,13 @@
+## 2026-12-16 — a rival's bowl goes under Various too, at the top
+
+A rival's bowl (Ohio State, Michigan State, Notre Dame) was still taking
+the main Football heading, because the Highlights branch of `section_of`
+answers before the bowl rule. It now sends a non-playoff college postseason
+game to Various like any other bowl. The Highlights wash it keeps is what
+puts it first in that list, whatever its kickoff: Ohio State at 8pm reads
+above the noon and 3pm bowls. A rival in the playoff stays in the main
+Football heading.
+
 ## 2026-12-16 — every non-playoff bowl goes under Football | Various
 
 The main Football heading took a bowl with a ranked team, a Big Ten team or

@@ -3303,6 +3303,11 @@ def section_of(game, config):
         # above the nightly slate rather than in it.
         label = game.get("league_label") or ""
         if label == "College Football":
+            # A rival's bowl goes with the other bowls, under Various, unless
+            # it is the playoff. The wash it keeps is what sorts it to the top
+            # of that list (`sort_key_for`).
+            if game.get("postseason") and not is_cfp(game):
+                game["_various"] = True
             return "Football"
         if label == "College Basketball":
             return "Basketball"
