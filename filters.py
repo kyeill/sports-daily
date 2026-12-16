@@ -12,6 +12,8 @@ bucket.
 import collections
 import datetime
 import fnmatch
+import json
+import os
 import re
 import unicodedata
 
@@ -3369,7 +3371,7 @@ def is_fbs(game, league):
     """Either side in the top division. The FCS bracket is not wanted."""
     ids = fbs_team_ids(league)
     if not ids:
-        return True
+        return _feed_says_top(game, league)
     return any(str(t.get("id")) in ids for t in (game["home"], game["away"]))
 
 
@@ -3383,11 +3385,29 @@ def both_top_division(game, league):
     """
     ids = fbs_team_ids(league)
     if not ids:
-        return True
+        return _feed_says_top(game, league)
     return all(str(t.get("id")) in ids for t in (game["home"], game["away"]))
 
 
 _fbs_cache = {}
+# The last list that arrived, committed with the history so a build whose
+# fetch fails still has one. The Actions runner keeps no cache between runs.
+_DIVISION_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                             "output", "history")
+
+
+def _feed_says_top(game, league):
+    """With no division list at all, the feed is the next-best witness.
+
+    College football is fetched twice, FBS (groups=80) and then FCS
+    (groups=81), and a game keeps the first feed that carried it. So a game
+    only the FCS feed knows has no FBS side: off the page -- the FCS bracket,
+    the Celebration Bowl. FBS against FCS still passes, as it always has with
+    no list. A league without labelled feeds (basketball) is not judged.
+    """
+    if not league.get("params_variants"):
+        return True
+    return (game.get("source") or "") != "FCS"
 
 
 def fbs_team_ids(league):
@@ -3408,6 +3428,27 @@ def fbs_team_ids(league):
                      max_age_min=60 * 24 * 30)
     ids = {(item.get("$ref") or "").rsplit("/", 1)[-1].split("?")[0]
            for item in (data or {}).get("items") or []}
+    ids.discard("")
+    saved = os.path.join(_DIVISION_DIR, "division-%s-%s.json" % (spec["league"], key))
+    if ids:
+        # Kept for the day the fetch fails. Written only when it changes, so
+        # the history commit does not churn.
+        try:
+            old = set(json.load(open(saved)))
+        except (OSError, ValueError):
+            old = None
+        if old != ids:
+            try:
+                with open(saved, "w") as fh:
+                    json.dump(sorted(ids), fh)
+            except OSError:
+                pass
+    else:
+        try:
+            ids = set(json.load(open(saved)))
+            print("    division list unavailable; using the saved one (%d teams)" % len(ids))
+        except (OSError, ValueError):
+            ids = set()
     _fbs_cache[key] = ids
     return ids
 

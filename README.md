@@ -1327,7 +1327,9 @@ Four, all at neutral sites.
 football's blanket postseason rule would otherwise admit it alongside the
 bowls -- Montana against Montana State on a December Saturday. Membership of
 the top division comes from the core API, since the teams endpoint ignores
-`?groups=`.
+`?groups=`. Each list that arrives is saved to `output/history/division-*.json`
+(committed with the history); a build whose fetch fails uses that. With no
+list at all, a college football game only the FCS feed carried stays off.
 
 ## The playoff race (derived highlights)
 
