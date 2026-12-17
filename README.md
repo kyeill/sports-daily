@@ -774,8 +774,15 @@ rule, because the sponsor is sometimes the whole name -- the Pop-Tarts Bowl,
 the Duke's Mayo Bowl and the ReliaQuest Bowl are not on it, and neither is
 68 Ventures, which would leave the Mobile game called "Bowl". It strips
 wherever the name sits, so `CFP Quarterfinal at the Chick-fil-A Peach Bowl`
-reads `at the Peach Bowl`, and a trailing "Presented by" goes with it. 32 of
-46 postseason titles are trimmed.
+reads `at the Peach Bowl`, and a trailing "Presented by" goes with it. 29 of
+the 37 titles on this season's football postseason are trimmed.
+
+Naming rights change hands, so the list goes stale a season at a time and has
+to be read against the slate each December. Five were added for 2026: AWM
+(New Orleans), Ethos (Citrus, from Capital One), Old El Paso (Sun, from Tony
+the Tiger), Sanders Grossman Law (Puerto Rico) and The Onion (Holiday). The
+old names are kept rather than deleted -- they cost nothing and the archive
+still has games under them.
 
 The playoff rounds are reshaped with it: a bowl hosting one becomes an aside
 rather than a sentence -- `CFP Semifinal (Sugar Bowl)`, `CFP Quarterfinal
