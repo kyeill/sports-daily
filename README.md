@@ -1467,6 +1467,8 @@ schedule is hours late for this account). Rules are in `config.json` under
   behind against anyone; an English side level or behind in a Champions
   League knockout.
 * Never a game with one of his own teams (everything under `favorites`).
+* Two lines: the matchup as the title ("Georgia Tech at No. 1 Georgia",
+  "Liverpool vs Leeds United"), then "Close Game - 4Q 15:00" or "- 72'".
 * Each game alerts once. The sent list lives in `state/notify.json`, carried
   between runs by the Actions cache, not committed.
 

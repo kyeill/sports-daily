@@ -46,15 +46,39 @@ def _score(game, side):
 
 
 def _name(team):
-    rank = ("#%d " % team["rank"]) if team.get("rank") else ""
+    rank = ("No. %d " % team["rank"]) if team.get("rank") else ""
     return rank + (team.get("label") or team.get("name") or "")
 
 
-def _line(game, first, second):
-    """'Bucknell 58, #5 Duke 61 · 9:42 - 2nd Half'."""
-    return "%s %s, %s %s · %s" % (
-        _name(game[first]), _score(game, first), _name(game[second]),
-        _score(game, second), game.get("status_detail") or "live")
+# Length of a period in seconds, for the clock at a break: the end of the
+# third quarter reads as the start of the fourth, "4Q 15:00".
+PERIOD_SECONDS = {"college-football": 900, "mens-college-basketball": 1200}
+PERIOD_MARK = {"college-football": "Q", "mens-college-basketball": "H"}
+
+
+def _when(game, key):
+    """'4Q 15:00', '2H 9:30', 'OT 3:12' -- the game time, as he writes it."""
+    period = game.get("period") or 0
+    clock = game.get("clock")
+    regular = 4 if key == "college-football" else 2
+    if game.get("period_over"):
+        period, clock = period + 1, PERIOD_SECONDS.get(key, 0)
+    label = ("%d%s" % (period, PERIOD_MARK.get(key, ""))) if period <= regular \
+        else ("OT" if period == regular + 1 else "%dOT" % (period - regular))
+    # College football overtime has no clock: just "OT", "2OT".
+    if not isinstance(clock, (int, float)) or (key == "college-football" and period > regular):
+        return label
+    clock = int(clock)
+    return "%s %d:%02d" % (label, clock // 60, clock % 60)
+
+
+def _minute(game):
+    """'72'' -- ESPN's own minute, stoppage time included, else the clock."""
+    detail = (game.get("status_detail") or "").strip()
+    if detail.endswith("'"):
+        return detail
+    clock = game.get("clock")
+    return ("%d'" % (int(clock) // 60)) if isinstance(clock, (int, float)) else "live"
 
 
 def college_alert(game, league, config, kept):
@@ -73,11 +97,9 @@ def college_alert(game, league, config, kept):
     favourite = filters.upset_side(game, config)
     if not favourite or not filters.upset_happening(game, favourite, config):
         return None
-    title = "Upset watch: %s" % _name(game[favourite])
-    message = _line(game, "away", "home")
-    if not kept:
-        message += "\n(not on your page)"
-    return title, message
+    # Two lines, as he asked: the matchup, then what and when.
+    title = "%s at %s" % (_name(game["away"]), _name(game["home"]))
+    return title, "Close Game - %s" % _when(game, league["key"])
 
 
 def _minute_reached(game, minute):
@@ -108,27 +130,26 @@ def soccer_alert(game, league, config):
     def named(names):
         return [s for s in sides if any(filters._matches(game[s], n) for n in names)]
 
-    line = "%s %d-%d %s · %s" % (game["home"].get("label") or game["home"]["name"], home,
-                                 away, game["away"].get("label") or game["away"]["name"],
-                                 game.get("status_detail") or "live")
+    title = "%s vs %s" % (game["home"].get("label") or game["home"]["name"],
+                          game["away"].get("label") or game["away"]["name"])
+    line = "Close Game - %s" % _minute(game)
     # Arsenal or Chelsea held or behind, against anyone but each other.
     rivals = named(rules.get("rivals") or [])
     if key in (rules.get("rival_leagues") or []) and len(rivals) == 1 \
             and margin(rivals[0]) <= 0:
-        return "%s in trouble" % (game[rivals[0]].get("label") or game[rivals[0]]["name"]), line
+        return title, line
     # Big Six against the rest, the rest level or ahead.
     big = named(rules.get("big_six") or [])
     if key in (rules.get("big_six_leagues") or []) and len(big) == 1 \
             and margin(big[0]) <= 0:
-        other = "away" if big[0] == "home" else "home"
-        return "Giant-killing watch: %s" % (game[other].get("label") or game[other]["name"]), line
+        return title, line
     # An English side held or behind in a Champions League knockout.
     if key in (rules.get("english_leagues") or []) \
             and (game.get("round") or "") in (rules.get("english_rounds") or []):
         pool = espn.club_ids_in("soccer/eng.1")
         english = [s for s in sides if str(game[s].get("id") or "") in pool]
         if len(english) == 1 and margin(english[0]) <= 0:
-            return "%s in trouble" % (game[english[0]].get("label") or game[english[0]]["name"]), line
+            return title, line
     return None
 
 

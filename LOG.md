@@ -10,6 +10,9 @@ minutes. Alerts, each game once, never his own teams:
 * Soccer from 70': Big Six v the rest with the rest level or ahead (EPL, FA
   Cup, Carabao); Arsenal/Chelsea level or behind v anyone (those plus the
   three European cups); English side level or behind in a UCL knockout.
+* Two lines, as he asked: the matchup in the bold title ("Georgia Tech at
+  No. 1 Georgia", soccer "Liverpool vs Leeds United", home first), then
+  "Close Game - 4Q 15:00" / "2H 9:30" / "OT" / "72'". No score.
 * No quiet hours: Saturday's early EPL reaches 70' around 8:45am Eastern.
 
 The college test reuses `upset_side` and `upset_happening`, so an alert
