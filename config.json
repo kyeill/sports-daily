@@ -1570,6 +1570,27 @@
       "Michigan State"
     ]
   },
+  "notify": {
+    "_comment": "Pushover alerts, sent by notify.py on the Notify workflow, which cron-job.org starts every few minutes. Each game alerts at most once. Never for a game with one of his own teams in it (every team under `favorites`). The college rules are the page's own orange (`upset_watch.live`), asked only from a checkpoint on, so a comeback after it still alerts the first time it turns orange.",
+    "enabled": true,
+    "page_url": "https://kyeill.github.io/sports-daily/",
+    "college": {
+      "_comment": "A ranked favourite in trouble -- the page's orange -- once the checkpoint is reached. Hidden upset-watch games count too. `clock` is seconds left in `period`; 0 with period 3 is the end of the third quarter.",
+      "college-football": {"period": 3, "clock": 0},
+      "mens-college-basketball": {"period": 2, "clock": 600},
+      "skip_notes": ["College Football Playoff", "NCAA Men's Basketball Championship"]
+    },
+    "soccer": {
+      "_comment": "From `minute` on. Big Six against anyone else, with the other side level or ahead; Arsenal or Chelsea level or behind against anyone; an English side level or behind in a Champions League knockout.",
+      "minute": 70,
+      "big_six": ["Arsenal", "Chelsea", "Liverpool", "Manchester City", "Manchester United", "Tottenham Hotspur"],
+      "big_six_leagues": ["epl", "facup", "eflcup"],
+      "rivals": ["Arsenal", "Chelsea"],
+      "rival_leagues": ["epl", "facup", "eflcup", "ucl", "uel", "uecl"],
+      "english_leagues": ["ucl"],
+      "english_rounds": ["knockout-round-playoffs", "round-of-16", "quarterfinals", "semifinals", "final"]
+    }
+  },
   "team_names": {
     "Ajax": "Ajax",
     "AFC Bournemouth": "Bournemouth"
