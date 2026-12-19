@@ -1,0 +1,50 @@
+name: Notify
+
+# Pushover alerts for games worth turning on (notify.py; rules in config.json
+# under `notify`). Started every few minutes by cron-job.org through
+# workflow_dispatch -- GitHub's own schedule runs hours late for this account,
+# which is useless for something happening now. Public repo, so the minutes
+# cost nothing.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  # One at a time, so two runs never both send the same alert.
+  group: notify
+  cancel-in-progress: false
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+
+      # What has been sent already. A cache key cannot be overwritten, so each
+      # run that sends something saves under its own id and the next run
+      # restores the newest one by prefix.
+      - uses: actions/cache/restore@v4
+        with:
+          path: state
+          key: notify-${{ github.run_id }}
+          restore-keys: notify-
+
+      - id: run
+        env:
+          PUSHOVER_TOKEN: ${{ secrets.PUSHOVER_TOKEN }}
+          PUSHOVER_USER: ${{ secrets.PUSHOVER_USER }}
+        run: python notify.py
+
+      - if: steps.run.outputs.changed == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: state
+          key: notify-${{ github.run_id }}

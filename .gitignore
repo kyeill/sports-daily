@@ -16,3 +16,6 @@ secrets.json
 
 # written by the noon projections refresh
 refresh-projections.log
+
+# notify.py's record of alerts sent; carried between runs by the workflow cache
+state/

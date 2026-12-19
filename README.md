@@ -1451,6 +1451,31 @@ whose whole value is the shape of a season cannot be backfilled later.
 **Standings are always current.** Running `--date` for a past day still uses
 today's standings, so a backdated run shows a race that reflects now, not then.
 
+## Notifications
+
+`notify.py`, on the **Notify** workflow, sends a Pushover alert when a game
+is worth turning on. cron-job.org starts it every 3 minutes (GitHub's own
+schedule is hours late for this account). Rules are in `config.json` under
+`notify`:
+
+* **College football / basketball** -- a ranked favourite in trouble by the
+  page's own orange (`upset_watch.live`), from the end of the third quarter
+  (CFB) or 10:00 of the second half (CBB) on. Hidden upset-watch games count,
+  marked "not on your page". The CFP and the NCAA tournament are skipped.
+* **Soccer, from 70'** -- a Big Six side level with or behind anyone else in
+  the Premier League, FA Cup or Carabao Cup; Arsenal or Chelsea level or
+  behind against anyone; an English side level or behind in a Champions
+  League knockout.
+* Never a game with one of his own teams (everything under `favorites`).
+* Two lines: the matchup as the title ("Georgia Tech at No. 1 Georgia",
+  "Liverpool vs Leeds United"), then "Close Game - 4Q 15:00" or "- 72'".
+* Each game alerts once. The sent list lives in `state/notify.json`, carried
+  between runs by the Actions cache, not committed.
+
+Credentials are GitHub secrets, `PUSHOVER_TOKEN` (the Pushover application)
+and `PUSHOVER_USER` (his user key). `python notify.py --dry-run` prints what
+would be sent now.
+
 ## Files
 
 | file | role |

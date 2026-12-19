@@ -1,3 +1,26 @@
+## 2026-12-19 — Pushover alerts
+
+`notify.py` and the Notify workflow, started by cron-job.org every 3
+minutes. Alerts, each game once, never his own teams:
+
+* CFB: ranked favourite on orange (within 7, level or behind) from the end of
+  the third quarter. CBB: the same (within 6) from 10:00 of the second half.
+  From the checkpoint ON, so a late comeback still alerts. Hidden upset-watch
+  games included. CFP and NCAA tournament skipped (by note text).
+* Soccer from 70': Big Six v the rest with the rest level or ahead (EPL, FA
+  Cup, Carabao); Arsenal/Chelsea level or behind v anyone (those plus the
+  three European cups); English side level or behind in a UCL knockout.
+* Two lines, as he asked: the matchup in the bold title ("Georgia Tech at
+  No. 1 Georgia", soccer "Liverpool vs Leeds United", home first), then
+  "Close Game - 4Q 15:00" / "2H 9:30" / "OT" / "72'". No score.
+* No quiet hours: Saturday's early EPL reaches 70' around 8:45am Eastern.
+
+The college test reuses `upset_side` and `upset_happening`, so an alert
+means exactly "this score is orange on the page". Checked on 20 altered real
+games (each threshold either side, before/after checkpoint, comeback, NCAA
+tournament, Michigan, Spurs v Arsenal, UCL league phase v knockout) and the
+once-only state across two runs.
+
 ## 2026-12-16 — Bournemouth, not AFC Bournemouth
 
 ESPN's `location` for the club is "AFC Bournemouth", and the suffix rule in
