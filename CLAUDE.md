@@ -8,7 +8,11 @@ Do not rediscover them.
 
 A daily page of the games worth watching across ten sports, built by GitHub
 Actions each morning and published to <https://kyeill.github.io/sports-daily/>.
-Nothing runs locally; there is no scheduled task and no server.
+There is no server. One thing runs on Kyle's PC: the Windows scheduled task
+`sports-daily projections` (daily, 11am) runs `refresh-projections.ps1`, which
+fetches Bart Torvik's college basketball projections (`torvik.py`; the site
+refuses GitHub's runners) and pushes `projections.json`. That push rebuilds the
+page. Its log is `refresh-projections.log`, gitignored.
 
 ```
 python site.py            build the 15-day app into output/site/

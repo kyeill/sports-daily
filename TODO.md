@@ -1,6 +1,6 @@
 # Sports Daily — to-do
 
-Last refreshed 2026-08-28. The design itself lives in `README.md`; this file is
+Last refreshed 2026-12-20. The design itself lives in `README.md`; this file is
 only what is *not done*. If something here is unclear, the "Traps" section of
 the README explains why most of it is the way it is.
 
@@ -29,25 +29,16 @@ standings position, which is verified working. Options if this is ever picked
 up: find another feed, or run a simple season simulator off the standings.
 Doing nothing is a legitimate answer — the fallback is not broken.
 
-### Two rules have never run against live data
-
-Both are spread-based, and **ESPN only publishes odds for upcoming games** —
-completed games return an empty `odds` array. So neither can be tested on a
-historical date; readings taken on 2025 dates were meaningless.
-
-* **College football blowout filter** (`max_spread: 30`, Syracuse exempt, four
-  marquee Saturday windows exempt with ±60 min slack). Verified only against
-  fabricated cases. **First real check: Saturday 5 September 2026.** Watch that
-  the exempt windows actually match — the network and local-time matching is
-  the fragile part.
-* **College basketball blowout filter** (`max_spread: 15`, Syracuse exempt, no
-  TV windows). Could not be verified at all: the 2026-27 season had not started
-  and ESPN had no odds three months out. **First real check: November 2026.**
-
-A game with no spread is always kept, so the failure mode is "rule silently
-does nothing", not "games disappear".
-
 ## Recently closed — do not reopen
+
+Settled by December 2026.
+
+* **Both blowout rules run on live data now**, and were reworked on it.
+  `max_spread` is two numbers per sport: between two power sides, and when one
+  side is from outside them (football 21 / 14, basketball 15 / 10). Basketball
+  also reads Torvik's projected line (`torvik.py`), because Vegas prices a game
+  only the day before. The live fixes are in `LOG.md`; `config.json`'s comments
+  carry his calls. A game with no line is still kept.
 
 Settled on 2026-08-28.
 

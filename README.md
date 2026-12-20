@@ -1,15 +1,17 @@
 # Sports Daily — the day's games, filtered
 
-Builds a single self-contained HTML page listing the day's games across NFL,
-NBA, MLB, NHL and the Premier League, with **my teams** pinned at the top and everything
-else grouped by sport. Data comes from ESPN's
-public scoreboard API — no key, no account, no scraping.
+Builds a web app of the games worth watching, a fortnight at a time, across
+the 24 competitions in `config.json` (pro, college and soccer), in five fixed
+sections with **my teams** in Main Slate at the top. Games come from ESPN's
+public scoreboard API, no key and no account; a few gaps are filled elsewhere
+(the Big Ten hockey table, Torvik's basketball projections, FanGraphs' playoff
+odds).
 
 Everything you would change day to day lives in **`config.json`** in this
 folder. A Google Sheet front end exists and is optional; it is off.
 
 ```
-python site.py                     # builds the 8-day app into output/site/
+python site.py                     # builds the 15-day app into output/site/
 python sports_daily.py                    # writes output/today.html
 python sports_daily.py --text             # print to the console instead
 python sports_daily.py --date tomorrow    # or 2026-09-05, 09/05, yesterday
@@ -34,18 +36,21 @@ no JSON round trip, ~62KB for the lot. A cold build takes about two minutes.
 The page is **dark only**, deliberately: it is read at a glance and should look
 the same on every device rather than following each one's system setting.
 
-GitHub Actions rebuilds and publishes it to GitHub Pages twice a day
-(`.github/workflows/build.yml`), which is what makes it work when this machine
-is off. On a phone, open the Pages URL and **Add to Home Screen** for an icon
+GitHub Actions rebuilds and publishes it to GitHub Pages once a day, early
+morning Eastern, and on every push (`.github/workflows/build.yml`; see
+Automation), which is what makes it work when this machine is off. On a phone, open the Pages URL and **Add to Home Screen** for an icon
 and a full-screen launch.
 
 Verified from a bare clone: the build needs nothing but Python and `requests`.
 Verified live: the service worker registers and caches the page and the ESPN
 logos, so a loaded day survives going offline.
 
-**Nothing depends on a machine at home.** The cloud build also records the
-games-back history and commits it back to the repo, so it accrues every day
-whether or not anything local ever runs.
+**Almost nothing depends on a machine at home.** The cloud build also records
+the games-back history and commits it back to the repo, so it accrues every day
+whether or not anything local ever runs. The one exception is the college
+basketball projections, refreshed from Kyle's PC because Torvik refuses
+GitHub's runners (see Automation); without them the build carries on with the
+last committed copy.
 
 `sports_daily.py` still works locally for a single day or an arbitrary date --
 useful for checking a rule change before pushing -- but it is optional.
@@ -1480,20 +1485,28 @@ would be sent now.
 
 | file | role |
 | --- | --- |
-| `sports_daily.py` | CLI entry: date parsing, collection, text output, `--check` |
-| `sheets.py` | the control sheet: fetch, parse, merge, cache, fallback |
+| `site.py` | builds the published app, a fortnight in one page, into `output/site/` (`--days`) |
+| `sports_daily.py` | one day: date parsing, collection, `output/today.html` or `--text`, `--check` |
+| `sheets.py` | the control sheet (switched off) and the shared Colors tab: fetch, parse, merge, cache, fallback |
 | `espn.py` | fetch + disk cache + normalize one league-day into game dicts |
 | `filters.py` | tier assignment, keep/drop rules, network display |
 | `race.py` | derives the playoff-race half of the watchlist from standings |
+| `odds.py` | playoff odds for the race's qualification floor (ESPN FPI/BPI, FanGraphs) |
+| `torvik.py` | projected college basketball lines from Bart Torvik's T-Rank, for the blowout rule |
+| `projections.json` | what `torvik.py` fetched; committed by the PC task below, read by the build |
+| `refresh-projections.ps1` | what the `sports-daily projections` scheduled task on Kyle's PC runs, daily at 11am |
 | `collegehockey.py` | the Big Ten hockey table, scraped -- ESPN has not got it |
-| `render.py` | the HTML page (light/dark aware, no external assets) |
-| `config.json` | sheet id, league list, network names — rarely touched |
+| `render.py` | the HTML for a day's games |
+| `config.json` | league list, rules, network names, `team_colors` fallback, `logo_overrides` |
+| `team-names.json` | display names, shared with the standings page |
+| `logos.py` | picks a readable crest per team and writes `logo_overrides` (`--write`) |
+| `set_color.py` | sets a team's stripe colour in the shared Colors tab and in `config.json` |
+| `showcase.py` | one real game from every competition on one page, for review |
+| `styles.py` | side-by-side colour and font options, to `output/style-options.html` |
 | `make_template.py` | regenerates `sports-daily-control.xlsx` |
 | `apps-script/Code.js` | the only thing that can WRITE the Flips tab; lives in the Sheet's own editor |
-| `run-daily.cmd` | what the scheduled task runs; appends to `run.log` |
-| `register-task.ps1` | one-time task registration (needs an elevated shell) |
-| `cache/` | raw ESPN JSON (30 min), sheet CSVs, team lists (a week) |
-| `output/today.html` | the deliverable |
+| `cache/` | raw ESPN JSON (30 min), sheet CSVs, team lists (a week); gitignored |
+| `output/history/` | the games-back history and `_last_build.txt`; the only committed output |
 
 ## Traps — each one cost a debugging pass
 
@@ -1721,6 +1734,15 @@ The history commit carries **`[skip ci]`**: without it, the push retriggers the
 workflow, which commits again, forever.
 
 Trigger a build by hand from the Actions tab, or by pushing anything.
+
+**One piece runs on Kyle's PC, not in Actions.** barttorvik.com answers
+GitHub's runners with 403, so the Windows scheduled task `sports-daily
+projections` runs `refresh-projections.ps1` daily at 11am: it runs
+`torvik.py --refresh --days 21`, commits `projections.json` if it changed, and
+pushes, which rebuilds the page. It writes one line per run to
+`refresh-projections.log` (gitignored). If the PC is off or the task fails, the
+build uses the projections already committed, and a game with no line simply
+stays on the page.
 
 ## Environment
 
