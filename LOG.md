@@ -238,7 +238,7 @@ on a line with room for a third of that. `ROUND_WIDTH` caps it at 40, so the
 hockey keeps its title and loses the town, and the one title a year that
 wanted this gets it.
 
-Third time today for the escape trap, and the last: `` through a patch
+Third time today for the escape trap, and the last: `\b` through a patch
 script arrived as 0x08 again, so the test for "championship or final" matched
 nothing and the location never appeared. Raw strings end to end from here.
 
@@ -252,7 +252,7 @@ sentence: `CFP Semifinal at the Allstate Sugar Bowl` reads **CFP Semifinal
 The quarter-finals come out as `CFP Quarterfinal (Peach Bowl)`, `(Cotton Bowl
 Classic)`, `(Rose Bowl)` and `(Fiesta Bowl)`.
 
-The same byte trap as this morning, twice more. A `` and then a ``
+The same byte trap as this morning, twice more. A `\b` and then a `\1`
 written through a patch script arrived in the file as the control characters
 they name — 0x08 and 0x01 — so the first regex matched nothing and the second
 replaced the bowl's name with an empty string, printing `CFP Semifinal ()`.
@@ -291,9 +291,9 @@ before it the **MLS Conference Semifinals**. Wild Card and Round One still
 fall through to the general pattern, and the Cup keeps its own.
 
 Lost an hour to a backspace. The patch that wrote `_unsponsored` put a literal
-0x08 where `` was meant, so every pattern demanded a backspace character
+0x08 where `\b` was meant, so every pattern demanded a backspace character
 before the sponsor's name and nothing ever matched — while the same regex
-typed at a prompt worked perfectly. `inspect.getsource` prints it as ``,
+typed at a prompt worked perfectly. `inspect.getsource` prints it as `\b`,
 which reads exactly like the escape it is not. Worth knowing the shape of it:
 a regex that cannot possibly fail, failing silently.
 
@@ -1533,7 +1533,7 @@ pulling the shipped function out of the built page and running every wording
 ESPN actually produced -- "ATL leads", "CHW lead", "SD wins", "Series tied",
 "Series starts 10/3", empty and null -- all eleven agree with the Python.
 
-**A trap worth remembering:** `APP_JS` is a plain Python string, so a `` in a
+**A trap worth remembering:** `APP_JS` is a plain Python string, so a `\b` in a
 regex inside it becomes a backspace character, not a word boundary. It was
 written into the page invisibly and silently broke the match. The lookahead
 `(?![A-Za-z])` says the same thing with nothing for Python to eat.

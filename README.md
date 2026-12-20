@@ -1511,11 +1511,11 @@ would be sent now.
 ## Traps — each one cost a debugging pass
 
 - **A patch script that writes Python must use raw strings.** Writing a
-  regex through an ordinary string in a generator script turns `` into a
-  literal 0x08 byte and `` into 0x01 before the file is even saved. The
+  regex through an ordinary string in a generator script turns `\b` into a
+  literal 0x08 byte and `\1` into 0x01 before the file is even saved. The
   result looks right in an editor and silently matches nothing -- four
   separate passes went to this in one day, the last one a table selector
-  that read `"PTS"` on screen and `0x08 PTS 0x08` on disk. `cat -v`
+  that read `"\bPTS\b"` on screen and `0x08 PTS 0x08` on disk. `cat -v`
   exposes it; a substring test avoids needing the escape at all.
 - **Do not set a browser-style `User-Agent`.** ESPN returns **403** for
   `Mozilla/5.0 ...` from a non-browser client, but serves the `requests`
