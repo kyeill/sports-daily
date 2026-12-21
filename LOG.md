@@ -1,3 +1,25 @@
+## 2026-12-20 — Torvik retired; basketball's blowout rule reads Vegas only
+
+Found while looking into a crash of the PC projections task. The crash was
+nothing (the laptop slept mid-run); the log around it was the story. Every
+run since 2026-11-10 said `wrote projections.json: 123 dates, 0 games` and
+then `pushed`. barttorvik.com now answers this PC with a JavaScript
+"Verifying your browser" page, not the `js_test_submitted` form `torvik.py`
+could answer, so each fetch came back empty, `refresh()` still rewrote the
+`_built` stamp, and the script committed and pushed that alone. Commit by
+commit, the games in `projections.json` had not changed since 2026-11-09.
+
+Kyle chose Vegas alone over a new source. Removed: the `spread_proxy` config
+key, the `mark_projected` call, the `spread_proxy` fallbacks in `filters.py`
+(blowout rule, underdog stripe, `line_favoured`), `torvik.py`,
+`projections.json`, `refresh-projections.ps1`, and the Windows task.
+
+Checked with `--text` on five days before and after. Today and tomorrow are
+unchanged on the page. 22 December, two days out and not yet priced, went
+from 4 kept to 15: Oakland at #4 Michigan State, Mississippi Valley State at
+Ohio State and the like, which will drop off the day before, when Vegas
+prices them. That is the trade he accepted.
+
 ## 2026-12-19 — Pushover alerts
 
 `notify.py` and the Notify workflow, started by cron-job.org every 3

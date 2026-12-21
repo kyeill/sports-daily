@@ -4,8 +4,7 @@ Builds a web app of the games worth watching, a fortnight at a time, across
 the 24 competitions in `config.json` (pro, college and soccer), in five fixed
 sections with **my teams** in Main Slate at the top. Games come from ESPN's
 public scoreboard API, no key and no account; a few gaps are filled elsewhere
-(the Big Ten hockey table, Torvik's basketball projections, FanGraphs' playoff
-odds).
+(the Big Ten hockey table, FanGraphs' playoff odds).
 
 Everything you would change day to day lives in **`config.json`** in this
 folder. A Google Sheet front end exists and is optional; it is off.
@@ -45,12 +44,10 @@ Verified from a bare clone: the build needs nothing but Python and `requests`.
 Verified live: the service worker registers and caches the page and the ESPN
 logos, so a loaded day survives going offline.
 
-**Almost nothing depends on a machine at home.** The cloud build also records
+**Nothing depends on a machine at home.** The cloud build also records
 the games-back history and commits it back to the repo, so it accrues every day
-whether or not anything local ever runs. The one exception is the college
-basketball projections, refreshed from Kyle's PC because Torvik refuses
-GitHub's runners (see Automation); without them the build carries on with the
-last committed copy.
+whether or not anything local ever runs. (College basketball projections were
+refreshed from Kyle's PC until 2026-12-20; see Automation for why they went.)
 
 `sports_daily.py` still works locally for a single day or an arbitrary date --
 useful for checking a rule change before pushing -- but it is optional.
@@ -468,10 +465,10 @@ date of that build.
 **For a started game the ledger is the record, both ways.** What it vouches
 for is on the page; what it does not is not, whatever the filters would say
 today. That second half is what stops a played football blowout walking back
-in: ESPN deletes the line when a game ends, and Torvik -- which still has a
-projection for a played basketball game -- is a basketball site, so a finished
-football game has nothing left to be judged on and nothing to judge means
-keep. Merrimack 0-77 Wake Forest was the worst of five in a week.
+in: ESPN deletes the line when a game ends, so a finished game has nothing
+left to be judged on and nothing to judge means keep. (Basketball once had
+Torvik's projection to fall back on; that went on 2026-12-20, so both sports
+now rely on the ledger alone.) Merrimack 0-77 Wake Forest was the worst of five in a week.
 
 A started game is pinned back onto the page if the ledger says it **survived
 the last build before it started**. That qualifier is the whole design. A
@@ -536,7 +533,8 @@ country.
 **Which meant knowing who was favoured, after the game.** ESPN deletes the
 odds the moment one ends, so a finished row had nothing to measure against --
 on three weeks of results only seven could be judged, all of them college
-basketball, where Torvik's projection survives. The ledger now remembers the
+basketball, where Torvik's projection survived (retired 2026-12-20). The
+ledger now remembers the
 favoured side as well as the build: written while the game is still to come,
 never written over afterwards. `_favoured_side` prefers a live line and falls
 back to that memory, which is all a finished game has.
@@ -1492,9 +1490,6 @@ would be sent now.
 | `filters.py` | tier assignment, keep/drop rules, network display |
 | `race.py` | derives the playoff-race half of the watchlist from standings |
 | `odds.py` | playoff odds for the race's qualification floor (ESPN FPI/BPI, FanGraphs) |
-| `torvik.py` | projected college basketball lines from Bart Torvik's T-Rank, for the blowout rule |
-| `projections.json` | what `torvik.py` fetched; committed by the PC task below, read by the build |
-| `refresh-projections.ps1` | what the `sports-daily projections` scheduled task on Kyle's PC runs, daily at 11am |
 | `collegehockey.py` | the Big Ten hockey table, scraped -- ESPN has not got it |
 | `render.py` | the HTML for a day's games |
 | `config.json` | league list, rules, network names, `team_colors` fallback, `logo_overrides` |
@@ -1735,14 +1730,16 @@ workflow, which commits again, forever.
 
 Trigger a build by hand from the Actions tab, or by pushing anything.
 
-**One piece runs on Kyle's PC, not in Actions.** barttorvik.com answers
-GitHub's runners with 403, so the Windows scheduled task `sports-daily
-projections` runs `refresh-projections.ps1` daily at 11am: it runs
-`torvik.py --refresh --days 21`, commits `projections.json` if it changed, and
-pushes, which rebuilds the page. It writes one line per run to
-`refresh-projections.log` (gitignored). If the PC is off or the task fails, the
-build uses the projections already committed, and a game with no line simply
-stays on the page.
+**Nothing runs on Kyle's PC any more.** Until 2026-12-20 a Windows scheduled
+task fetched Bart Torvik's projected college basketball lines (`torvik.py`,
+`projections.json`, `refresh-projections.ps1`), because barttorvik.com refused
+GitHub's runners. On 2026-11-10 the site put a JavaScript "Verifying your
+browser" page in front of this PC too, every fetch came back empty, and the
+task kept pushing a file whose only change was its date stamp. Kyle chose Vegas
+alone over finding another source, so all three files and the task are gone.
+**The cost:** Vegas prices a college game about a day ahead, so a mismatch two
+or more days out stays on the page, with a grey stripe, until its line
+appears. Do not build a way past the browser check.
 
 ## Environment
 

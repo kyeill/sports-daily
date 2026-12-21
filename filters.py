@@ -952,15 +952,14 @@ def watch_spared(game, league, notable):
 def _underdog_side(game):
     """'home', 'away' or '' -- which side is getting the points.
 
-    The real line first. Behind it the projection, so a college game three
-    weeks out is coloured the day the fixture appears rather than the day
-    before it is played -- Vegas does not price those until then, and the
-    stripe would have sat grey for a fortnight waiting.
+    The real line only. A college game Vegas has not priced yet -- anything
+    more than a day or so out -- has no underdog here, so its stripe waits
+    grey. Torvik's projection used to fill that gap until the site put a
+    browser check in front of it (2026-11-10; retired 2026-12-20).
     """
-    for key in ("spread_side", "spread_proxy_side"):
-        side = game.get(key)
-        if side in ("home", "away"):
-            return "away" if side == "home" else "home"
+    side = game.get("spread_side")
+    if side in ("home", "away"):
+        return "away" if side == "home" else "home"
     return ""
 
 
@@ -1673,7 +1672,7 @@ def _favoured_side(game):
 
 def line_favoured(game):
     """The side the line made favourite, whatever the sport -- the ledger's."""
-    for key in ("spread_side", "spread_proxy_side", "_was_favoured"):
+    for key in ("spread_side", "_was_favoured"):
         side = game.get(key)
         if side in ("home", "away"):
             return side
@@ -1889,8 +1888,8 @@ def is_blowout(game, league):
     the moment a game ends, and the final margin was standing in for them --
     which took Kansas-Kentucky off the page for finishing by twenty when it
     had been priced at four and a half. A result is not a forecast, and this
-    rule is about forecasts. Torvik's projection survives a played game and
-    says what was expected of it, so that is what answers here.
+    rule is about forecasts. With the line gone, a started game answers to
+    the ledger instead (sports_daily._settle_started).
     """
     # A bracket game is on the page because it is the bracket. Texas were
     # twenty and a half over Boise State in the first round of the College
@@ -1901,13 +1900,12 @@ def is_blowout(game, league):
     limit = _spread_limit(game, league)
     if not limit:
         return False
+    # Vegas only. College basketball is not priced until about a day before,
+    # so a game further out has no line and stays on the page until it is.
+    # Torvik's projection stood in there until the site put a browser check
+    # in front of it (2026-11-10); he chose Vegas alone over a new source
+    # (2026-12-20).
     points = _spread_points(game)
-    if points is None:
-        # College basketball is not priced until the day before, so most of
-        # the card has no line at all when the page is built. A projection
-        # stands in: measured against the closing number on 238 games it is
-        # unbiased, and the two agree about this limit on 97% of them.
-        points = game.get("spread_proxy")
     if points is None or points <= limit:
         return False
 

@@ -14,7 +14,7 @@ sports-daily-control.xlsx
 # list; this is the only way to write to it, since the CSV endpoint READS.
 secrets.json
 
-# written by the noon projections refresh
+# the retired projections task's log (task removed 2026-12-20), if still on disk
 refresh-projections.log
 
 # notify.py's record of alerts sent; carried between runs by the workflow cache

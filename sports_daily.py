@@ -21,7 +21,6 @@ from zoneinfo import ZoneInfo
 import espn
 import filters
 import race
-import torvik
 import render
 import sheets
 
@@ -436,11 +435,6 @@ def collect(config, day, tz, only=None, lurkers=False, brackets=None,
             if remembered:
                 game["_was_favoured"] = remembered
         mark_standalone(games)
-        # A projected line for the leagues whose real one arrives too late to
-        # be any use when the page is built. Before evaluate, which is where
-        # the blowout rule reads it.
-        torvik.mark_projected(games, league, date_key,
-                              config.get("cache_minutes_projection", 720))
         passed = [g for g in games if filters.evaluate(g, league, config)[0]]
         for game in games:
             if game in passed:
