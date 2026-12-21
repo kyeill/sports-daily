@@ -6,6 +6,27 @@ the README explains why most of it is the way it is.
 
 ## Open
 
+### Torvik's projections stopped updating on 2026-11-10
+
+Found 2026-12-20. barttorvik.com now answers this PC too with a "Verifying
+your browser" JavaScript page (status 200, Apache), not the old
+`js_test_submitted` form `torvik.py` knows how to answer. So every run since
+2026-11-10 has fetched 0 games. Its log says "pushed" anyway, because
+`refresh()` rewrites the `_built` stamp and the script commits any change, so
+those pushes changed nothing but the stamp, and each one rebuilt the page.
+`projections.json` still holds the projections fetched up to 2026-11-09 for
+every date to March. Basketball's blowout rule is running on lines that are
+six weeks old.
+
+Do not build a way past the browser check. Options are a different source for
+projected lines, or retiring the Torvik read and leaning on Vegas alone, which
+prices a game about a day ahead. Kyle's call; not decided yet. Either way,
+`refresh-projections.ps1` should not push when the fetch found 0 games.
+
+Separately, the log's occasional `FAILED: ... RequestsDependencyWarning` lines
+are a warning, not a fault: Windows PowerShell turns any stderr line from
+Python into a terminating error under `$ErrorActionPreference = "Stop"`.
+
 ### Playoff odds for three sports have no usable source
 
 The 20% qualification floor (`race_min_odds`) is real for four sports only:
