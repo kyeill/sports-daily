@@ -1457,7 +1457,7 @@ today's standings, so a backdated run shows a race that reflects now, not then.
 ## Notifications
 
 `notify.py`, on the **Notify** workflow, sends a Pushover alert when a game
-is worth turning on. cron-job.org starts it every 3 minutes (GitHub's own
+is worth turning on. cron-job.org starts it every 5 minutes (GitHub's own
 schedule is hours late for this account). Rules are in `config.json` under
 `notify`:
 
@@ -1705,6 +1705,9 @@ check a display change against every scenario at once.
 GitHub Actions runs `site.py` **once a day, early morning Eastern**, publishes
 the app to GitHub Pages, and commits any new `output/history/` row back to the
 repo.
+
+**cron-job.org starts the build at 5:40am Eastern** (Kyle's own job, "Sports
+Daily"). GitHub's schedule is the backup.
 
 **The schedule fires every hour** (`41 * * * *`) and a gate job makes it once a
 day: the first run that lands between 5am and noon Eastern builds, and every
