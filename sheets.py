@@ -96,7 +96,12 @@ def fetch_tab(sheet_id, tab, cache_minutes=120):
         if age_min < cache_minutes:
             with open(path, encoding="utf-8") as fh:
                 return fh.read(), "cache"
-    url = GVIZ % (sheet_id, requests.utils.quote(tab))
+    # The Colors tab lives in a private Sheet, whose Apps Script hands out that
+    # one tab as CSV. Its address goes in config where a sheet id would.
+    if sheet_id.startswith("https://script.google.com/"):
+        url = "%s?action=csv&tab=%s" % (sheet_id, requests.utils.quote(tab))
+    else:
+        url = GVIZ % (sheet_id, requests.utils.quote(tab))
     try:
         resp = requests.get(url, timeout=20)
         resp.raise_for_status()
@@ -104,6 +109,9 @@ def fetch_tab(sheet_id, tab, cache_minutes=120):
         # A private sheet answers 200 with a sign-in page, not CSV.
         if text.lstrip().lower().startswith("<!doctype") or "<html" in text[:400].lower():
             raise SheetError("sheet is not shared publicly (got a sign-in page)")
+        # The script reports a problem as JSON, also with a 200.
+        if text.startswith("{"):
+            raise SheetError("the Sheet's script said %s" % text[:100])
     except Exception as exc:
         if os.path.exists(path):
             print("  ! sheet tab %r unreadable (%s); using last good copy" % (tab, exc))

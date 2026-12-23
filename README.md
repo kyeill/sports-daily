@@ -1184,6 +1184,10 @@ three. The header is checked: asking Google for a tab that does not exist hands
 back the *first* tab, so an unchecked read would parse someone else's tab as
 team colours.
 
+The Sheet itself is **private** since 2026-12-23. Its Apps Script (k-money's
+`apps-script/Code.js`) hands out this one tab as CSV to anyone who asks, so
+`colors_sheet.sheet_id` holds the script's address rather than a sheet id.
+
 This is `colors_sheet`, separate from the abandoned `control_sheet` on purpose
 -- enabling one must not enable the other.
 
