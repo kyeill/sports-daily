@@ -1,3 +1,12 @@
+## 2026-12-25 — Christmas National is NFL and NBA
+
+Asked for on the day. On 25 December National is two sections, `National |
+NFL` then `National | NBA`, instead of one list cut at six o'clock. Dates and
+leagues live in `national_windows.by_league`; `split_national` does it, called
+from `sections_for`, so the page and `--text` agree. Finals sink within their
+own league's card. Checked on stand-ins for the day's eight games (ESPN was
+not reachable from that session), not on a live build.
+
 ## 2026-12-20 — Torvik retired; basketball's blowout rule reads Vegas only
 
 Found while looking into a crash of the PC projections task. The crash was

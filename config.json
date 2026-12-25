@@ -2179,6 +2179,10 @@
     "default": "18:00",
     "Sun": "13:00",
     "Sat": null,
+    "by_league": {
+      "_comment": "Dates (MM-DD) on which National is a section per league instead of cut by the clock, in this order. Christmas is the one day the NBA is as much the point as the NFL.",
+      "12-25": ["NFL", "NBA"]
+    },
     "split_when": {
       "_comment": "The clock only earns a gap when there is enough either side of it -- the same test the basketball split uses. His own teams at the foot are a separate card and are not counted here.",
       "min_games": 5,

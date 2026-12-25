@@ -1254,6 +1254,11 @@ Each half is in start-time order; that listed order only breaks a tie between
 two games starting the same minute. The second card is drawn only when it has
 something in it, and takes the gap only when something sits above it.
 
+**Christmas is cut by league instead**: `National | NFL`, then `National | NBA`,
+each one card in start order. The dates and leagues are `by_league` under
+`national_windows` in config.json. It needs both leagues playing; anything from
+another league follows under plain National.
+
 **Soccer has no postseason flag** -- ESPN files the MLS bracket as regular
 season -- so MLS Cup would otherwise sort beside a Wednesday night. Rounds that
 count are named per competition and tested by `is_event_round()`, shared with

@@ -2666,6 +2666,36 @@ def split_basketball(block, config):
     return split_windows(block, config, "basketball_windows", "Basketball")
 
 
+def split_national(block, config):
+    """[(heading, games)] -- National, cut by league on the days that ask.
+
+    Christmas is the NFL and the NBA running side by side all day, so there
+    the league says more than the clock: "National | NFL", "National | NBA".
+    Any other day, or with only one of the leagues playing, it is one National
+    and the page cuts it by the clock as usual. A game from a league the day
+    does not name follows under plain National rather than being lost.
+    """
+    start = block[0].get("start_local") if block else None
+    by_date = (config.get("national_windows") or {}).get("by_league") or {}
+    leagues = by_date.get(start.strftime("%m-%d")) if start else None
+    if not leagues:
+        return [("National", block)]
+    groups = [("National | %s" % name,
+               [g for g in block if g.get("league_label") == name])
+              for name in leagues]
+    groups = [g for g in groups if g[1]]
+    if len(groups) < 2:
+        return [("National", block)]
+    # One card each, so a final sinks past the evening's games too: the block
+    # arrives sorted by the clock's halves, which mean nothing here. Washed
+    # rows still lead, the order the live script keeps.
+    for _, games in groups:
+        games.sort(key=lambda g: (not row_washed(g, config),)
+                   + tuple(national_order(g, config)[1:]))
+    rest = [g for g in block if g.get("league_label") not in leagues]
+    return groups + ([("National", rest)] if rest else [])
+
+
 def _mark_off_saturday(block, config, key):
     """Off a Saturday, cut the card into the ranked games and the rest.
 

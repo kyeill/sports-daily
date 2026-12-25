@@ -782,6 +782,8 @@ def sections_for(games, config):
             out.extend(filters.split_football(ordered, config))
         elif name == "Basketball":
             out.extend(filters.split_basketball(ordered, config))
+        elif name == "National":
+            out.extend(filters.split_national(ordered, config))
         else:
             out.append((name, ordered))
     return filters.sink_finished_soccer(filters.order_sections(out, config))
