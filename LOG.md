@@ -1,11 +1,13 @@
 ## 2026-12-25 — Christmas National is NFL and NBA
 
-Asked for on the day. On 25 December National is two sections, `National |
-NFL` then `National | NBA`, instead of one list cut at six o'clock. Dates and
+Asked for on the day. On 25 December National is two cards, the NFL then the
+NBA, instead of one list cut at six o'clock. One National heading and the usual
+gap: the first version labelled them `National | NFL` and `National | NBA`, and
+he had the labels taken off the same afternoon. Dates and
 leagues live in `national_windows.by_league`; `split_national` does it, called
 from `sections_for`, so the page and `--text` agree. Finals sink within their
-own league's card. Checked on stand-ins for the day's eight games (ESPN was
-not reachable from that session), not on a live build.
+own league's card. Checked on stand-ins for the day's eight games, then on
+the live build.
 
 ## 2026-12-20 — Torvik retired; basketball's blowout rule reads Vegas only
 

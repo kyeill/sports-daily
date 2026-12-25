@@ -2180,7 +2180,7 @@
     "Sun": "13:00",
     "Sat": null,
     "by_league": {
-      "_comment": "Dates (MM-DD) on which National is a section per league instead of cut by the clock, in this order. Christmas is the one day the NBA is as much the point as the NFL.",
+      "_comment": "Dates (MM-DD) on which National is a card per league instead of cut by the clock, in this order. Christmas is the one day the NBA is as much the point as the NFL.",
       "12-25": ["NFL", "NBA"]
     },
     "split_when": {

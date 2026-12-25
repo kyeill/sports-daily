@@ -738,6 +738,8 @@ def _national(block, config):
                    if group and filters.all_background(group, config)), len(parts))
         parts.insert(at, mine)
     parts.insert(0, top)
+    # Christmas: a card per league instead, whatever the clock says.
+    parts = filters.split_national(block, config) or parts
     cards = []
     for group in parts:
         if not group:
@@ -783,7 +785,8 @@ def sections_for(games, config):
         elif name == "Basketball":
             out.extend(filters.split_basketball(ordered, config))
         elif name == "National":
-            out.extend(filters.split_national(ordered, config))
+            cards = filters.split_national(ordered, config)
+            out.append((name, sum(cards, []) if cards else ordered))
         else:
             out.append((name, ordered))
     return filters.sink_finished_soccer(filters.order_sections(out, config))
