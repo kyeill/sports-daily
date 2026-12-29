@@ -30,12 +30,12 @@ SAMPLES = [
 ]
 
 COLOURS = [
-    ("Current - accent orange", "#e0834f"),
+    ("Accent yellow", "#f8ee58"),
     ("Light grey", "#b9b9b4"),
-    ("Muted grey (same as times)", "#9a9a95"),
+    ("Current - muted grey (same as records)", "#a3a9ab"),
     ("Dim grey", "#7e7e79"),
     ("Near-white", "#d8d8d4"),
-    ("Cool blue-grey", "#8fb0d8"),
+    ("Rank blue", "#6ab4e3"),
 ]
 
 # Web fonts worth considering for a dense, data-heavy page. Each is a variable
@@ -62,7 +62,8 @@ GOOGLE_FONTS = [
 ]
 
 FONTS = [
-    ("Current - system UI",
+    ("Current - Libre Franklin", '"Libre Franklin", sans-serif'),
+    ("System UI",
      '-apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif'),
     ("Segoe UI Variable", '"Segoe UI Variable Text", "Segoe UI", sans-serif'),
     ("Verdana - wide, very legible", 'Verdana, Geneva, sans-serif'),

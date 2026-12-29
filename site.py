@@ -15,8 +15,6 @@ to arrange.
 import argparse
 import json
 import os
-import struct
-import zlib
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
@@ -28,9 +26,6 @@ import sports_daily
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SITE = os.path.join(HERE, "output", "site")
-
-BG = (0x16, 0x16, 0x1A)
-FG = (0xE0, 0x83, 0x4F)
 
 
 def _flips(config):
@@ -57,31 +52,30 @@ APP_CSS = """
   padding: 7px 11px; border-radius: 9px; cursor: pointer; text-align: center;
   background: var(--card); color: var(--ink); border: 1px solid var(--line);
 }
-.days button b { display: block; font-size: 15px; font-weight: 600; }
-.days button small { color: var(--muted); font-size: 11px; }
+.days button b { display: block; font-size: 13.4px; font-weight: 600; }
+.days button small { color: var(--muted); font-size: 9.8px; }
 .days button[aria-current="true"] {
-  background: var(--accent); border-color: var(--accent); color: #fff;
+  background: var(--accent); border-color: var(--accent); color: var(--bg);
 }
-.days button[aria-current="true"] small { color: rgba(255,255,255,.85); }
+.days button[aria-current="true"] small { color: var(--line); }
 /* On a phone the bar is a scroller and the last tab is reached by swiping.
    On a desktop there is no swipe to suggest, so a tab half off the edge just
    looks broken, and a tab on a second row looks worse.
 
-   The strip has to hold 16 tabs in 860px. They are not all the same width:
-   "Nov 7" measures 43.2px and "Nov 10" 48.6px, so the bar grows through the
-   month as the single-digit days fall off the front of it. Sized for the
-   worst case instead of for today -- all 16 two-digit, which happens from the
-   10th of any month -- that is 876px at the old 8px padding, and it wrapped
-   on 2026-11-08. At 7px padding and a 5px gap the same 16 come to 829px, so
-   there is 31px in hand. `flex-wrap` stays as the net if the day count ever
-   grows. */
+   The strip has to hold 16 tabs in 860px. They are not all the same width, so
+   the bar grows through the month as the single-digit days fall off the front
+   of it. Sized for the worst case instead of for today -- all 16 two-digit,
+   which happens from the 10th of any month. It wrapped on 2026-11-08 in Source
+   Sans 3 at 8px padding, and would have again in Libre Franklin at 7px. At 5px
+   padding and a 5px gap they come to under 800px. `flex-wrap` stays as the net
+   if the day count ever grows. */
 @media (min-width: 769px) {
   .days { flex-wrap: wrap; overflow-x: visible; gap: 5px; }
-  .days button { padding: 7px 7px; }
+  .days button { padding: 7px 5px; }
 }
 .day { display: none; }
 .day.on { display: block; }
-.day > h1 { font-size: 22px; margin: 0 0 2px; }
+.day > h1 { font-size: 20px; margin: 0 0 2px; }
 """
 
 APP_JS = """
@@ -246,7 +240,7 @@ APP_JS = """
   // rule around. So: press and hold a row for a couple of seconds and the stripe
   // goes to the other team. Hold it again to put it back.
   //
-  // The orange follows, which is the point of it. `data-fav` is the side whose
+  // The yellow follows, which is the point of it. `data-fav` is the side whose
   // defeat would be an upset and `data-backs` is the side the page is backing;
   // the build compares them to decide `data-upset`, and so does this, so a
   // flipped row never shows a stripe on one team and calls the other an upset
@@ -312,7 +306,7 @@ APP_JS = """
       if (built) { row.style.setProperty('--tint', '#' + built); }
       else { row.style.removeProperty('--tint'); row.classList.remove('tinted'); }
     }
-    // The orange, recomputed the way the build computes it.
+    // The yellow, recomputed the way the build computes it.
     var fav = row.dataset.fav || '';
     if (fav && fav !== side) { row.dataset.upset = fav; }
     else { delete row.dataset.upset; }
@@ -874,7 +868,7 @@ APP_JS = """
         ? (settled === 'draw' ? 'D' : settled === side ? 'W' : 'L')
         : mine === theirs ? 'D' : (mine > theirs ? 'W' : 'L');
       if (letters.indexOf(result) < 0) { return; }
-      // Orange outranks blue outranks grey: a row that is both an upset and
+      // Yellow outranks blue outranks grey: a row that is both an upset and
       // an expected result is the upset.
       if (bits[0] === 'good') { best = 'good'; }
       else if (bits[0] === 'due') { if (best !== 'good') { best = 'due'; } }
@@ -1244,37 +1238,14 @@ self.addEventListener('fetch', function (e) {
 """
 
 
-def _png(size):
-    """A flat icon drawn by pixel maths -- no image library on this machine.
+def _icon(name):
+    """One of the finished icon files in `art/`.
 
-    A ring on a dark ground: legible at 48px on a home screen, and it costs
-    nothing to generate at every size the manifest wants.
+    Drawn once and committed, because neither the build nor this machine has an
+    image library. `art/icon.svg` is the drawing the PNGs were made from.
     """
-    centre = (size - 1) / 2.0
-    outer = size * 0.34
-    inner = size * 0.22
-    rows = []
-    for y in range(size):
-        row = bytearray([0])            # filter byte: none
-        for x in range(size):
-            dx, dy = x - centre, y - centre
-            dist = (dx * dx + dy * dy) ** 0.5
-            on_ring = inner <= dist <= outer
-            # A gap on the diagonal, so it reads as a ring rather than a blob.
-            if on_ring and abs(dx - dy) < size * 0.06 and dx > 0:
-                on_ring = False
-            row += bytes(FG if on_ring else BG)
-        rows.append(bytes(row))
-    raw = b"".join(rows)
-
-    def chunk(tag, data):
-        return (struct.pack(">I", len(data)) + tag + data
-                + struct.pack(">I", zlib.crc32(tag + data) & 0xFFFFFFFF))
-
-    return (b"\x89PNG\r\n\x1a\n"
-            + chunk(b"IHDR", struct.pack(">IIBBBBB", size, size, 8, 2, 0, 0, 0))
-            + chunk(b"IDAT", zlib.compress(raw, 9))
-            + chunk(b"IEND", b""))
+    with open(os.path.join(HERE, "art", name), "rb") as fh:
+        return fh.read()
 
 
 def _clock(when):
@@ -1340,7 +1311,7 @@ def build(config, days=8, out=SITE):
         'viewport-fit=cover">'
         '<title>Games</title>' + render.FONT_LINK +
         '<link rel="manifest" href="manifest.webmanifest">'
-        '<meta name="theme-color" content="#16161a">'
+        '<meta name="theme-color" content="#121414">'
         '<meta name="apple-mobile-web-app-capable" content="yes">'
         '<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">'
         '<link rel="apple-touch-icon" href="icon-180.png">'
@@ -1362,11 +1333,11 @@ def build(config, days=8, out=SITE):
     manifest = {
         "name": "Sports Daily", "short_name": "Games",
         "start_url": ".", "scope": ".", "display": "standalone",
-        "background_color": "#16161a", "theme_color": "#16161a",
+        "background_color": "#121414", "theme_color": "#121414",
         # Separate entries per purpose rather than "any maskable" on one:
         # a combined purpose leaves the browser to decide, and at least one of
         # the two always ends up wrong. The art is safe-zone compliant -- the
-        # ring sits inside the middle 80% -- so one file can serve both, but
+        # calendar sits inside the middle 80% -- so one file can serve both, but
         # it has to SAY so twice.
         "icons": [{"src": "icon-%d.png" % s, "sizes": "%dx%d" % (s, s),
                    "type": "image/png", "purpose": purpose}
@@ -1379,9 +1350,9 @@ def build(config, days=8, out=SITE):
         "sw.js": SW_JS.encode("utf-8"),
         ".nojekyll": b"",           # GitHub Pages must not run Jekyll over this
     }
-    files["favicon-32.png"] = _png(32)
+    files["favicon-32.png"] = _icon("favicon-32.png")
     for size in (180, 192, 512):
-        files["icon-%d.png" % size] = _png(size)
+        files["icon-%d.png" % size] = _icon("icon-%d.png" % size)
 
     for name, data in files.items():
         with open(os.path.join(out, name), "wb") as fh:

@@ -25,7 +25,7 @@ TIERS = ("favorite", "watch", "interest")
 
 # Two rivals in one game has no honest answer, so the stripe takes neither
 # side. Black said that too, but said it invisibly.
-RIVAL_GREY = "9a9a95"
+RIVAL_GREY = "a3a9ab"
 
 # Black that can be seen on a black page. Overridable as `black_substitute`.
 VISIBLE_BLACK = "45454e"
@@ -1344,8 +1344,8 @@ def upset_favourite(game, config):
     of one.
 
     Separate from `upset_side` because the page can be told to back the other
-    team by hand, and the orange follows it there -- so the row has to carry
-    who the favourite IS as well as whether the orange is on by default.
+    team by hand, and the yellow follows it there -- so the row has to carry
+    who the favourite IS as well as whether the yellow is on by default.
 
     Only the eligibility is decided here. Whether it is ACTUALLY happening
     depends on the score, which changes while you watch.
@@ -1599,7 +1599,7 @@ def _finished(game):
 def outcome_colour(game, config):
     """'good', 'bad' or '' -- how a finished game reads at a glance.
 
-    Orange for a result worth seeing: a rival beaten, or an upset. Grey for
+    Yellow for a result worth seeing: a rival beaten, or an upset. Grey for
     one that went the wrong way. Good wins a tie between the two, because a
     game can be both -- Michigan losing to Ohio State is only ever the bad
     one, but Michigan BEATING them lights up rather than staying quiet.
@@ -1637,11 +1637,11 @@ def _rank_favoured(game):
 
 
 def _rival_upset(game, side):
-    """Whether `side` losing would be an upset, in orange rather than blue.
+    """Whether `side` losing would be an upset, in yellow rather than blue.
 
     College asks the poll: only a ranked side losing to an unranked or
     lower-ranked one. Everywhere else the line answers, and an unpriced game
-    keeps its orange.
+    keeps its yellow.
     """
     if _is_college(game):
         return _rank_favoured(game) == side
@@ -1651,7 +1651,7 @@ def _rival_upset(game, side):
 
 def _live_upset(game, side):
     """`_rival_upset` for a rival in trouble mid-game: college only. Elsewhere
-    a rival trailing live stays orange whatever the line said."""
+    a rival trailing live stays yellow whatever the line said."""
     return _rival_upset(game, side) if _is_college(game) else True
 
 
@@ -1680,7 +1680,7 @@ def line_favoured(game):
 
 
 def _good_side(game, config):
-    """The side whose result turned this row orange, or ''."""
+    """The side whose result turned this row yellow, or ''."""
     for rule in (config.get("outcome_colours") or {}).get("good") or []:
         side = _outcome_rule_hits(game, rule)
         if side:
@@ -1691,14 +1691,14 @@ def _good_side(game, config):
 def _as_expected(game, config, colour):
     """'due' where the result is the one the line called for, else `colour`.
 
-    Orange has been doing two jobs. A rival beaten is worth seeing, but a
+    One colour had been doing two jobs. A rival beaten is worth seeing, but a
     rival beaten by the side that was supposed to beat them is a different
     piece of news from a rival beaten by somebody who should have lost, and
     the page was shouting equally about both. Blue is the quieter one: the
     result everybody expected, and still the result he wanted.
 
     The same cut the other way for his own. A win he was favoured for goes
-    blue; the upset he was not favoured for keeps the orange, which it reaches
+    blue; the upset he was not favoured for keeps the yellow, which it reaches
     before this is called.
 
     An unpriced game has no expectation to measure against and keeps whatever
@@ -1833,7 +1833,7 @@ def rival_live_watch(game, config):
         letters = "".join(o[0].upper() for o in (rule.get("on") or []))
         if not letters:
             continue
-        # A fifth field, the colour: orange only where the rival losing would
+        # A fifth field, the colour: yellow only where the rival losing would
         # be an upset -- in college, by the poll. Otherwise blue.
         return "%s:%s:%d:%d:%s" % (named[0], letters, rule.get("after_period") or 0,
                                    rule.get("after_clock") if rule.get("after_clock")
@@ -1844,7 +1844,7 @@ def rival_live_watch(game, config):
 
 def score_highlight(game, config, favourite):
     """Which colour the two scores take, if any."""
-    # Ahead of the orange rules rather than behind them: once two rivals have
+    # Ahead of the yellow rules rather than behind them: once two rivals have
     # finished against each other, no reading of the score is worth having.
     if _finished(game) and rival_derby(game, config):
         return "bad"
@@ -2219,7 +2219,7 @@ def evaluate(game, league, config):
     game["tint"] = tint or RIVAL_GREY
     # Which side the page is backing, for the upset rule to read. The stripe
     # already answers "who am I watching this for"; an upset he was hoping
-    # for is the one worth orange, and this is how the two stay in step.
+    # for is the one worth yellow, and this is how the two stay in step.
     game["_backed"] = backed
     # Both a rival and a demoted favourite live in the Highlights block.
     game["highlight"] = bool(rivals) or (demoted and not to_national)         or in_highlight_league

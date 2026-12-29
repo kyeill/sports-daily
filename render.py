@@ -6,27 +6,30 @@ from datetime import datetime
 
 import filters
 
-# Source Sans 3, with the system stack behind it so a cold offline load still
-# looks right. Only the two weights the page actually uses are requested.
+# Libre Franklin for everything but the page title, which is Roboto Slab: the
+# pair all his apps share. With the system stack behind it so a cold offline load still
+# looks right. Only the weights the page actually uses are requested.
 FONT_LINK = (
     '<link rel="preconnect" href="https://fonts.googleapis.com">'
     '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
     '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?'
-    'family=Source+Sans+3:wght@400;600&display=swap">'
+    'family=Libre+Franklin:wght@400;600&family=Roboto+Slab:wght@700'
+    '&display=swap">'
 )
 
 CSS = """
 /* Dark only, deliberately: the page is read at a glance and should look the
    same on every device, rather than following each one's system setting. */
 :root {
-  --bg: #16161a; --card: #1e1e23; --ink: #ececea; --muted: #9a9a95;
-  --line: #2e2e35; --accent: #e0834f; --pin: #26201c; --pin-line: #4a3628;
+  --bg: #121414; --card: #1c1f20; --ink: #fffff7; --muted: #a3a9ab;
+  --line: #343839; --accent: #f8ee58; --pin: #2a2814; --pin-line: #5a5526;
   /* The wash's colour of last resort: a row with no team colour of its own,
      or a page with colours switched off. */
-  --watch: #33445c;
+  --watch: #244798;
   /* Ranks read better in light blue: a dark navy would vanish against the
      background the same way the black stripe does. */
-  --rank: #8fb0d8;
+  --rank: #6ab4e3;
+  --slab: "Roboto Slab", Rockwell, Georgia, serif;
   /* One team line: tall enough for the 20px crest and the name above it.
      The right-hand column uses the same figure, which is the only reason the
      time and the network stay level with the teams they belong to. */
@@ -36,26 +39,31 @@ html { color-scheme: dark; }
 * { box-sizing: border-box; }
 body {
   margin: 0; padding: 24px 16px 64px; background: var(--bg); color: var(--ink);
-  font: 15px/1.5 "Source Sans 3", -apple-system, "Segoe UI", Roboto, Helvetica,
+  font: 15px/1.5 "Libre Franklin", -apple-system, "Segoe UI", Roboto, Helvetica,
         Arial, sans-serif;
 }
 .wrap { max-width: 860px; margin: 0 auto; }
-h1 { font-size: 26px; margin: 0 0 2px; letter-spacing: -0.01em; }
+/* Libre Franklin draws its digits 17% taller and 38% wider than Source Sans 3
+   did at the same size, and at the old sizes the scores and times looked too
+   big to him. So every size below is smaller than it reads: numbers at about
+   0.87 of what they were, names at 0.92, which lands them where they used to
+   be on the screen. */
+h1 { font-family: var(--slab); font-weight: 700; font-size: 24px; margin: 0 0 2px; letter-spacing: -0.01em; }
 .sub { color: var(--muted); font-size: 13px; margin-bottom: 26px; }
 .warn {
   background: var(--pin); border: 1px solid var(--pin-line); border-radius: 8px;
-  padding: 8px 12px; font-size: 13px; margin-bottom: 18px;
+  padding: 8px 12px; font-size: 12px; margin-bottom: 18px;
 }
-.info { color: var(--muted); font-size: 12.5px; margin: -14px 0 20px; }
+.info { color: var(--muted); font-size: 11.5px; margin: -14px 0 20px; }
 /* Sits under the date on today's panel only, saying when the numbers below
    it were last confirmed against ESPN. Same font, size and colour as a
    section heading, but not its uppercase tracking: directly beneath the date
    that would read as a heading for the day rather than a note about it. */
-.updated { color: var(--muted); font-size: 13px; font-weight: 600; margin: 0; }
+.updated { color: var(--muted); font-size: 11.8px; font-weight: 600; margin: 0; }
 /* .info pulls itself up under the date; with the stamp there it must not. */
 .updated + .info { margin-top: 6px; }
 h2 {
-  font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em;
+  font-size: 11.8px; text-transform: uppercase; letter-spacing: 0.08em;
   color: var(--muted); margin: 30px 0 10px; font-weight: 600;
 }
 .card {
@@ -145,19 +153,19 @@ h2 {
 .right:hover .when { text-decoration: underline; }
 .s-logo { display: flex; align-items: center; height: 20px; }
 .s-logo img { width: 20px; height: 20px; object-fit: contain; }
-.s-rank { color: var(--rank); font-weight: 600; font-size: 11.5px;
+.s-rank { color: var(--rank); font-weight: 600; font-size: 10px;
   text-align: right; }
 /* The line rides inside the name cell rather than in a column of its own: a
    column would align it across both rows, stranding it far from a short name.
    The name is what gives way when space runs out, never the line. */
-.s-name { font-size: 14.5px; display: flex; align-items: baseline;
+.s-name { font-size: 13.4px; display: flex; align-items: baseline;
   min-width: 0; }
 .s-name .t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* margin rather than a flex gap, because the narrow layout makes this cell a
    block and gaps stop applying there -- which ran the line into the name. */
-.s-spread { color: var(--muted); font-size: 12px; flex: 0 0 auto;
+.s-spread { color: var(--muted); font-size: 10.5px; letter-spacing: -.01em; flex: 0 0 auto;
   margin-left: 5px; }
-.s-rec { color: var(--muted); font-size: 12px; text-align: right;
+.s-rec { color: var(--muted); font-size: 10.5px; letter-spacing: -.01em; text-align: right;
   white-space: nowrap; }
 /* A score, once there is one, is worth more than the record it replaces. */
 /* A ranked side losing to, or level with, one nobody fancied. Both scores
@@ -171,9 +179,9 @@ h2 {
 .s-rec.score.bad { color: var(--muted); }
 /* The result the line called for: a rival beaten by the side that was meant
    to beat them, or one of his winning as a favourite. Worth marking, not
-   worth the orange. */
+   worth the yellow. */
 .s-rec.score.due { color: var(--rank); }
-.s-rec.score { color: var(--ink); font-size: 13px;
+.s-rec.score { color: var(--ink); font-size: 11.5px; letter-spacing: 0;
   font-variant-numeric: tabular-nums; }
 /* The team that lost. Struck through and dimmed -- the line alone is easy to
    miss at this size. */
@@ -192,7 +200,7 @@ h2 {
 .t.drew { font-style: italic; padding-right: 0.16em; margin-right: -0.16em; }
 /* Third row of the same grid, starting at the name column, so it lines up
    with the names above however the columns are sized. */
-.s-note { grid-column: 3 / -1; color: var(--muted); font-size: 12px;
+.s-note { grid-column: 3 / -1; color: var(--muted); font-size: 11px;
   margin-top: 1px;
   /* One line, always. A row's longer forms fall back to shorter ones in the
      page (data-alts); whatever still does not fit is cut, never wrapped. */
@@ -234,14 +242,14 @@ h2 {
   display: block; min-height: var(--line-h); line-height: var(--line-h);
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
-.when { font-size: 13px; font-variant-numeric: tabular-nums; }
+.when { font-size: 11.4px; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
 /* A game actually on now. Keyed off the row's state rather than a class of
    its own, so the live script bolds and unbolds it just by updating that
    attribute as a game starts and finishes. */
 .row[data-state="in"] .when { font-weight: 600; color: var(--rank); }
 /* Same size and face as the time, differing only in colour, so the two read
    as one block rather than as a label and a badge. */
-.nets { font-size: 13px; color: var(--muted); }
+.nets { font-size: 11.4px; letter-spacing: -.01em; color: var(--muted); }
 /* The showcase windows a competition names for itself -- FOX's noon kickoff,
    CBS at 3:30, NBC on Saturday night, the Saturday Premier League match --
    carry the network in the same blue the ranks use, so the week's marquee
@@ -255,18 +263,16 @@ h2 {
 @media (max-width: 640px) {
   /* A phone has about 200px for the teams once the right-hand column is paid
      for, so everything gives up a little: the columns, the gaps, the type. */
-  /* Measured in the page at 12.5px, after the webfont has loaded: the widest
-     network shown is "USA Network" at 68.5px, against a 46.6px time. 84px of
-     column less the 9px padding and the 1px rule leaves 74px, so it fits with
-     5.5px to spare -- but it is now the thing setting this width, where the
-     time used to be. "ACC Network" (67.7) and "SEC Network" (67.5) clear it
-     too; the ones that cannot are shortened in config -- CBS Sports Network
-     at 104.7, ACC Network Extra at 96.3, SEC Network+ at 73.7, which is
-     inside the budget by 0.3px and so not worth trusting. */
+  /* Measured at 11.2px, after the webfont has loaded: the widest networks
+     shown are "ACC Network" at 69.9px and "USA Network" at 69.5, against a
+     48.5px time. 84px of column less the 9px padding and the 1px rule leaves
+     74px, so they fit with 4px to spare -- but it is now the thing setting this width, where the
+     time used to be. The ones that cannot are shortened in config -- CBS
+     Sports Network, ACC Network Extra, and SEC Network+ at 74.2. */
   .row { grid-template-columns: 1fr 84px; gap: 9px; padding: 9px 11px; }
   .right { padding-left: 9px; }
   .teams { grid-template-columns: 22px 18px 1fr auto; column-gap: 6px; }
-  .s-name { font-size: 14px; }
+  .s-name { font-size: 13px; letter-spacing: -.02em; }
   /* A long name wraps onto a second line rather than being cut off or
      swapped for an abbreviation. Abbreviating by length was tried and looked
      arbitrary -- it caught "Michigan State" and "Crystal Palace", which read
@@ -280,8 +286,9 @@ h2 {
   /* Whole or not at all: "(+130" on one line and "ML)" on the next reads as
      two broken things. Where it cannot fit beside the name it drops below. */
   .s-spread { display: inline; white-space: nowrap; }
-  .s-rec { font-size: 11.5px; }
-  .when, .nets { font-size: 12.5px; }
+  .s-rec, .s-spread { font-size: 10.2px; }
+  .s-rec.score { font-size: 11.4px; }
+  .when, .nets { font-size: 11.2px; }
   .s-note .wide { display: none; }
   .s-note .phone { display: inline; }
   .s-rec .wide { display: none; }
@@ -608,7 +615,7 @@ def _game_html(game, show_league, config):
     league = game.get("_league") or {}
     favourite = filters.upset_side(game, config)
     # Who the favourite is, and who the page is backing, both written out --
-    # so a stripe flipped by hand can work the orange out for itself. The
+    # so a stripe flipped by hand can work the yellow out for itself. The
     # build's own answer is `data-upset`, which is this pair compared.
     eligible = filters.upset_favourite(game, config)
     if eligible:
@@ -618,7 +625,7 @@ def _game_html(game, show_league, config):
     if eligible:
         # "within:after_period" -- how close still counts, and the period
         # before which nothing does. Written whenever there is a favourite at
-        # all, not only when the orange is on: a flip can turn it on later,
+        # all, not only when the yellow is on: a flip can turn it on later,
         # and the rule has to be there when it does.
         close = filters.live_upset_rule(game, config)
         if close:

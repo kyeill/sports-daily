@@ -31,7 +31,7 @@ import sports_daily
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 COLOURLESS = 0.15      # mean saturation below this reads as a silhouette
-TOO_DARK = 60          # mean luminance below this disappears on #16161a
+TOO_DARK = 60          # mean luminance below this disappears on #121414
 FLAT = 40              # channel spread below this is a black/grey crest
 
 # Only these divisions can realistically reach the page, and ESPN's teams
@@ -233,7 +233,7 @@ def choose(dark_url, default_url, session):
     if plain and plain[1] >= TOO_DARK:
         return default_url, "dark variant is a silhouette; default reads"
     # Neither variant clears the brightness test, but that test is blind to
-    # hue: a crimson A or a purple note reads perfectly well on #16161a, while
+    # hue: a crimson A or a purple note reads perfectly well on #121414, while
     # a navy crest genuinely disappears into it. So the deciding question is
     # what colour the default variant actually is.
     rgb = mean_rgb(default_url, session)
@@ -252,19 +252,19 @@ def choose(dark_url, default_url, session):
 
 
 PREVIEW_CSS = """
-body { background: #16161a; color: #ececea; margin: 0; padding: 28px;
-  font: 15px/1.5 "Source Sans 3", -apple-system, "Segoe UI", sans-serif; }
+body { background: #121414; color: #fffff7; margin: 0; padding: 28px;
+  font: 15px/1.5 "Libre Franklin", -apple-system, "Segoe UI", sans-serif; }
 h1 { font-size: 22px; margin: 0 0 4px; }
 h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .08em;
-  color: #9a9a95; margin: 30px 0 10px; }
-p { color: #9a9a95; font-size: 13px; margin: 0 0 18px; }
+  color: #a3a9ab; margin: 30px 0 10px; }
+p { color: #a3a9ab; font-size: 13px; margin: 0 0 18px; }
 ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px;
   grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
-li { display: flex; align-items: center; gap: 8px; background: #1e1e23;
-  border: 1px solid #2e2e35; border-radius: 8px; padding: 8px 10px; }
+li { display: flex; align-items: center; gap: 8px; background: #1c1f20;
+  border: 1px solid #343839; border-radius: 8px; padding: 8px 10px; }
 img { width: 20px; height: 20px; object-fit: contain; flex: 0 0 20px; }
 img.was { opacity: .85; }
-.arrow { color: #9a9a95; font-size: 12px; }
+.arrow { color: #a3a9ab; font-size: 12px; }
 """
 
 

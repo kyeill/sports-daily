@@ -1,3 +1,17 @@
+## 2026-12-29 — Deep Winter colours, new fonts, a sports calendar for an icon
+
+Part of moving all his apps to one palette and one font pair. Charcoal theme;
+yellow does the work orange did (he turned pink down); Roboto Slab and Libre
+Franklin replace Source Sans 3. At the old sizes the scores and times "looked
+funny" to him: Libre Franklin's digits are 17% taller and 38% wider, so every
+size came down to match what the page looked like before.
+
+The icon was a ring drawn in code, which read as a Q. It is now a dark calendar
+with four balls for days, kept as finished PNGs in `art/` that the build copies.
+
+Caught before it shipped: with 16 two-digit dates the desktop day bar wrapped
+to a second row, as it had on 2026-11-08. Side padding is 5px now, not 7.
+
 ## 2026-12-28 — the Rose Bowl loses its sponsor
 
 `CFP Quarterfinal (Rose Bowl Game Pres. by Prudential)` was on the page: the

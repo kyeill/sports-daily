@@ -510,23 +510,44 @@ in a colour none of them play in.
 
 It replaced one blue for every highlighted row. A row with no colour of its
 own, or a page with `show_colors` off, falls back to `--watch` and lands on
-`#202229`, which is within a shade of the blue it used to be -- so nothing
+`#1d232c`, which is within a shade of the blue it used to be -- so nothing
 regresses where there is nothing to say.
 
 The eight it was chosen against, mixed onto the card at ten per cent: maize
-`#342f20`, white `#343439`, navy `#1d1e28`, Honolulu blue `#1b2732`, red
-`#301d23`, black `#1b1b20`.
+`#32301d`, white `#323536`, navy `#1b1f25`, Honolulu blue `#19282f`, red
+`#2e1e20`, black `#191c1d`.
+
+## The look
+
+His Deep Winter palette, the Charcoal theme, since 2026-12-29: page `#121414`,
+card `#1c1f20`, grey `#a3a9ab`, light blue `#6ab4e3` for ranks. **Yellow
+`#f8ee58` is the one accent** -- the selected day, with dark text on it, and
+upsets. It was orange until then. Pink was mocked up first and he turned it
+down, so do not bring it back. Team colours are untouched. The card is a step
+darker than the palette's own `#212425`, which dimmed the dark blue stripes.
+
+Roboto Slab for the date at the top, Libre Franklin for the rest: the pair his
+other apps are moving to. Libre Franklin's digits are 17% taller and 38% wider
+than Source Sans 3's at the same size, and he saw it straight away in the
+scores and times, so the sizes in `render.CSS` are smaller than they look.
+
+The icon is a dark calendar with a football, soccer ball, baseball and
+basketball for days (his idea; he asked for soccer over a hockey puck). It
+lives in `art/`: `icon.svg` is the drawing and the PNGs beside it are what the
+build copies out. Changing the drawing means exporting all four PNGs again,
+because the build has no image library. Everything sits within 40% of the
+centre, which is what Android keeps when it crops the icon to a circle.
 
 ## The score's colour
 
-Three, not two. **Orange** is a result worth sitting up for: a rival beaten by
+Three, not two. **Yellow** is a result worth sitting up for: a rival beaten by
 somebody who should have lost to them, or one of his winning as an underdog.
 **Blue** (`--rank`, the same one Games History uses) is the result everybody
 saw coming and he still wanted: a rival beaten by the side that was meant to
 beat them, or one of his winning as a favourite. **Grey** is the one that went
 the wrong way, and the plain ink is everything else.
 
-Orange had been doing both jobs, so the page shouted equally about Ohio State
+One colour had been doing both jobs, so the page shouted equally about Ohio State
 losing to a 20-point underdog and Ohio State losing to the best team in the
 country.
 
@@ -561,7 +582,7 @@ A row the build already colours offers the other side, then automatic. A row
 the build left grey -- two rivals meeting, or nothing worth colouring -- has no
 side yet, so it offers the top team, then the bottom, then automatic.
 
-**The orange follows**, which is the point of it. `data-fav` is the side whose
+**The yellow follows**, which is the point of it. `data-fav` is the side whose
 defeat would be an upset and `data-backs` is the side the page is backing; the
 build compares the two to decide `data-upset`, and so does the live script. A
 flipped row can never show a stripe on one team and call the other an upset
@@ -661,22 +682,22 @@ Two traps, both found by testing rather than by reading:
   recomputed -- a final is never polled again, so otherwise a flip made
   yesterday would have kept the wrong colour for good.
 
-### Orange follows the stripe
+### Yellow follows the stripe
 
-An upset is only orange when it is an upset he was hoping for, and the test
+An upset is only yellow when it is an upset he was hoping for, and the test
 for that is the stripe: **if the row is backing the favourite, its defeat
 earns no colour.** His words -- the upset colour follows the same logic as why
 the game is on the page at all.
 
 The two had been answering separately and could disagree in the same row.
 Indiana at #15, in a non-conference game, had the stripe because he roots for
-a non-rival Big Ten side; the orange called it an upset victim anyway. Same
+a non-rival Big Ten side; the colour called it an upset victim anyway. Same
 for Louisville, which is on the rooting-for sheet and was favoured against
 Kentucky. Both now read in plain ink, as Michigan losing as a favourite
 already did.
 
 It cuts the other way untouched. A rival or one of his own doing the upsetting
-keeps the orange, because there the stripe is on the underdog -- Michigan
+keeps the yellow, because there the stripe is on the underdog -- Michigan
 State at #4 against Merrimack still lights up, and so does Tennessee at #17
 losing at Purdue, where the Big Ten side has the stripe.
 
@@ -689,7 +710,7 @@ because they say it out loud, and both still agree with it.
 
 Four games over four December days changed, all of them the same shape: a Big
 Ten side he backs (Indiana, Nebraska, USC) or one off the sheet (Louisville),
-ranked and favoured. The other 25 kept their orange.
+ranked and favoured. The other 25 kept their colour.
 
 ## Where a Big Ten side stands
 
@@ -1471,7 +1492,7 @@ schedule is hours late for this account). Rules are in `config.json` under
 `notify`:
 
 * **College football / basketball** -- a ranked favourite in trouble by the
-  page's own orange (`upset_watch.live`), from the end of the third quarter
+  page's own yellow (`upset_watch.live`), from the end of the third quarter
   (CFB) or 10:00 of the second half (CBB) on. Hidden upset-watch games count,
   marked "not on your page". The CFP and the NCAA tournament are skipped.
 * **Soccer, from 70'** -- a Big Six side level with or behind anyone else in
@@ -1501,6 +1522,7 @@ would be sent now.
 | `odds.py` | playoff odds for the race's qualification floor (ESPN FPI/BPI, FanGraphs) |
 | `collegehockey.py` | the Big Ten hockey table, scraped -- ESPN has not got it |
 | `render.py` | the HTML for a day's games |
+| `art/` | the app icon: `icon.svg` and the PNGs the build copies out |
 | `config.json` | league list, rules, network names, `team_colors` fallback, `logo_overrides` |
 | `team-names.json` | display names, shared with the standings page |
 | `logos.py` | picks a readable crest per team and writes `logo_overrides` (`--write`) |
@@ -1580,7 +1602,7 @@ would be sent now.
   sizes on different baselines. Aligning to the name left it visibly off
   against the record, which is what a reader actually sees.
 - **Measure glyphs only after `document.fonts.ready`.** A reading taken before
-  Source Sans 3 arrived described the fallback font and was out by 1.4px, which
+  the webfont arrived described the fallback font and was out by 1.4px, which
   shipped as a correction that pushed the time visibly low.
 - **The score has to follow the order the teams are printed in.** It was built
   away-home for every sport while soccer rows are written home side first, so
@@ -1617,7 +1639,7 @@ would be sent now.
   the panel, or open the page at a real width.
 - **Team crests need the dark variant.** ESPN's default logo is drawn for a
   light background: measured on canvas, the Tottenham badge averages luminance
-  35 and Ohio State's 52, both invisible on a #16161a page. Swapping `/500/`
+  35 and Ohio State's 52, both invisible on a page this dark. Swapping `/500/`
   for `/500-dark/` gives 255 and 165. Every league tested returns 200 for the
   variant, and an `onerror` swap covers any team that does not.
 - **...but the dark variant is not always right either.** For some clubs it is
@@ -1629,7 +1651,7 @@ would be sent now.
   State via the hue rule below). Measurements are cached in
   `output/logo-measurements.json`, so a re-run after adding a league is quick.
 - **Brightness alone is the wrong test; hue decides.** A crimson A or a purple
-  note reads perfectly on #16161a, while a navy crest of the same luminance
+  note reads perfectly on the page, while a navy crest of the same luminance
   vanishes. So when neither variant clears the brightness bar, the mean colour
   of the default one decides: near-neutral (black or grey) and navy keep the
   white silhouette, anything else takes the coloured variant. Navy runs
