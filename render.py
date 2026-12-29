@@ -6,14 +6,14 @@ from datetime import datetime
 
 import filters
 
-# Libre Franklin for everything but the page title, which is Roboto Slab: the
+# Roboto for everything but the page title, which is Roboto Slab: the
 # pair all his apps share. With the system stack behind it so a cold offline load still
 # looks right. Only the weights the page actually uses are requested.
 FONT_LINK = (
     '<link rel="preconnect" href="https://fonts.googleapis.com">'
     '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
     '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?'
-    'family=Libre+Franklin:wght@400;600&family=Roboto+Slab:wght@700'
+    'family=Roboto:wght@400;600&family=Roboto+Slab:wght@700'
     '&display=swap">'
 )
 
@@ -39,15 +39,14 @@ html { color-scheme: dark; }
 * { box-sizing: border-box; }
 body {
   margin: 0; padding: 24px 16px 64px; background: var(--bg); color: var(--ink);
-  font: 15px/1.5 "Libre Franklin", -apple-system, "Segoe UI", Roboto, Helvetica,
+  font: 15px/1.5 Roboto, -apple-system, "Segoe UI", Roboto, Helvetica,
         Arial, sans-serif;
 }
 .wrap { max-width: 860px; margin: 0 auto; }
-/* Libre Franklin draws its digits 17% taller and 38% wider than Source Sans 3
-   did at the same size, and at the old sizes the scores and times looked too
-   big to him. So every size below is smaller than it reads: numbers at about
-   0.87 of what they were, names at 0.92, which lands them where they used to
-   be on the screen. */
+/* Roboto draws its digits 9% taller and 13% wider than Source Sans 3 did at the
+   same size, so the sizes below are smaller than they read: they land about
+   where the old page had them. Libre Franklin was tried for a day at the old
+   sizes, where the scores and times looked too big, and then dropped. */
 h1 { font-family: var(--slab); font-weight: 700; font-size: 24px; margin: 0 0 2px; letter-spacing: -0.01em; }
 .sub { color: var(--muted); font-size: 13px; margin-bottom: 26px; }
 .warn {
@@ -59,11 +58,11 @@ h1 { font-family: var(--slab); font-weight: 700; font-size: 24px; margin: 0 0 2p
    it were last confirmed against ESPN. Same font, size and colour as a
    section heading, but not its uppercase tracking: directly beneath the date
    that would read as a heading for the day rather than a note about it. */
-.updated { color: var(--muted); font-size: 11.8px; font-weight: 600; margin: 0; }
+.updated { color: var(--muted); font-size: 12.3px; font-weight: 600; margin: 0; }
 /* .info pulls itself up under the date; with the stamp there it must not. */
 .updated + .info { margin-top: 6px; }
 h2 {
-  font-size: 11.8px; text-transform: uppercase; letter-spacing: 0.08em;
+  font-size: 12.3px; text-transform: uppercase; letter-spacing: 0.08em;
   color: var(--muted); margin: 30px 0 10px; font-weight: 600;
 }
 .card {
@@ -153,19 +152,19 @@ h2 {
 .right:hover .when { text-decoration: underline; }
 .s-logo { display: flex; align-items: center; height: 20px; }
 .s-logo img { width: 20px; height: 20px; object-fit: contain; }
-.s-rank { color: var(--rank); font-weight: 600; font-size: 10px;
+.s-rank { color: var(--rank); font-weight: 600; font-size: 10.4px;
   text-align: right; }
 /* The line rides inside the name cell rather than in a column of its own: a
    column would align it across both rows, stranding it far from a short name.
    The name is what gives way when space runs out, never the line. */
-.s-name { font-size: 13.4px; display: flex; align-items: baseline;
+.s-name { font-size: 13.9px; display: flex; align-items: baseline;
   min-width: 0; }
 .s-name .t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* margin rather than a flex gap, because the narrow layout makes this cell a
    block and gaps stop applying there -- which ran the line into the name. */
-.s-spread { color: var(--muted); font-size: 10.5px; letter-spacing: -.01em; flex: 0 0 auto;
+.s-spread { color: var(--muted); font-size: 10.9px; flex: 0 0 auto;
   margin-left: 5px; }
-.s-rec { color: var(--muted); font-size: 10.5px; letter-spacing: -.01em; text-align: right;
+.s-rec { color: var(--muted); font-size: 10.9px; text-align: right;
   white-space: nowrap; }
 /* A score, once there is one, is worth more than the record it replaces. */
 /* A ranked side losing to, or level with, one nobody fancied. Both scores
@@ -181,7 +180,7 @@ h2 {
    to beat them, or one of his winning as a favourite. Worth marking, not
    worth the yellow. */
 .s-rec.score.due { color: var(--rank); }
-.s-rec.score { color: var(--ink); font-size: 11.5px; letter-spacing: 0;
+.s-rec.score { color: var(--ink); font-size: 12px;
   font-variant-numeric: tabular-nums; }
 /* The team that lost. Struck through and dimmed -- the line alone is easy to
    miss at this size. */
@@ -200,7 +199,7 @@ h2 {
 .t.drew { font-style: italic; padding-right: 0.16em; margin-right: -0.16em; }
 /* Third row of the same grid, starting at the name column, so it lines up
    with the names above however the columns are sized. */
-.s-note { grid-column: 3 / -1; color: var(--muted); font-size: 11px;
+.s-note { grid-column: 3 / -1; color: var(--muted); font-size: 11.4px;
   margin-top: 1px;
   /* One line, always. A row's longer forms fall back to shorter ones in the
      page (data-alts); whatever still does not fit is cut, never wrapped. */
@@ -242,14 +241,14 @@ h2 {
   display: block; min-height: var(--line-h); line-height: var(--line-h);
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
-.when { font-size: 11.4px; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+.when { font-size: 11.9px; font-variant-numeric: tabular-nums; }
 /* A game actually on now. Keyed off the row's state rather than a class of
    its own, so the live script bolds and unbolds it just by updating that
    attribute as a game starts and finishes. */
 .row[data-state="in"] .when { font-weight: 600; color: var(--rank); }
 /* Same size and face as the time, differing only in colour, so the two read
    as one block rather than as a label and a badge. */
-.nets { font-size: 11.4px; letter-spacing: -.01em; color: var(--muted); }
+.nets { font-size: 11.9px; color: var(--muted); }
 /* The showcase windows a competition names for itself -- FOX's noon kickoff,
    CBS at 3:30, NBC on Saturday night, the Saturday Premier League match --
    carry the network in the same blue the ranks use, so the week's marquee
@@ -272,7 +271,7 @@ h2 {
   .row { grid-template-columns: 1fr 84px; gap: 9px; padding: 9px 11px; }
   .right { padding-left: 9px; }
   .teams { grid-template-columns: 22px 18px 1fr auto; column-gap: 6px; }
-  .s-name { font-size: 13px; letter-spacing: -.02em; }
+  .s-name { font-size: 13.4px; letter-spacing: -.01em; }
   /* A long name wraps onto a second line rather than being cut off or
      swapped for an abbreviation. Abbreviating by length was tried and looked
      arbitrary -- it caught "Michigan State" and "Crystal Palace", which read
@@ -286,9 +285,9 @@ h2 {
   /* Whole or not at all: "(+130" on one line and "ML)" on the next reads as
      two broken things. Where it cannot fit beside the name it drops below. */
   .s-spread { display: inline; white-space: nowrap; }
-  .s-rec, .s-spread { font-size: 10.2px; }
-  .s-rec.score { font-size: 11.4px; }
-  .when, .nets { font-size: 11.2px; }
+  .s-rec, .s-spread { font-size: 10.6px; }
+  .s-rec.score { font-size: 11.9px; }
+  .when, .nets { font-size: 11.6px; }
   .s-note .wide { display: none; }
   .s-note .phone { display: inline; }
   .s-rec .wide { display: none; }

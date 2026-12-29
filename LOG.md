@@ -1,3 +1,13 @@
+## 2026-12-29 (later) — Roboto instead of Libre Franklin
+
+He saw Libre Franklin live and did not like it. Roboto was his pick of six,
+shown on this page and on standings. Sizes went up about 4% so the text stays
+as big as it was.
+
+The icon also has rounded corners wherever it is shown uncropped (browser tab,
+`any` entries): he does not want pointy squares. Android still gets a full
+square to shape, now as separate `maskable-*` files.
+
 ## 2026-12-29 — Deep Winter colours, new fonts, a sports calendar for an icon
 
 Part of moving all his apps to one palette and one font pair. Charcoal theme;

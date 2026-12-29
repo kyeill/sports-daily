@@ -52,8 +52,8 @@ APP_CSS = """
   padding: 7px 11px; border-radius: 9px; cursor: pointer; text-align: center;
   background: var(--card); color: var(--ink); border: 1px solid var(--line);
 }
-.days button b { display: block; font-size: 13.4px; font-weight: 600; }
-.days button small { color: var(--muted); font-size: 9.8px; }
+.days button b { display: block; font-size: 13.9px; font-weight: 600; }
+.days button small { color: var(--muted); font-size: 10.2px; }
 .days button[aria-current="true"] {
   background: var(--accent); border-color: var(--accent); color: var(--bg);
 }
@@ -66,7 +66,7 @@ APP_CSS = """
    the bar grows through the month as the single-digit days fall off the front
    of it. Sized for the worst case instead of for today -- all 16 two-digit,
    which happens from the 10th of any month. It wrapped on 2026-11-08 in Source
-   Sans 3 at 8px padding, and would have again in Libre Franklin at 7px. At 5px
+   Sans 3 at 8px padding, and would have again in wider fonts at 7px. At 5px
    padding and a 5px gap they come to under 800px. `flex-wrap` stays as the net
    if the day count ever grows. */
 @media (min-width: 769px) {
@@ -1336,12 +1336,13 @@ def build(config, days=8, out=SITE):
         "background_color": "#121414", "theme_color": "#121414",
         # Separate entries per purpose rather than "any maskable" on one:
         # a combined purpose leaves the browser to decide, and at least one of
-        # the two always ends up wrong. The art is safe-zone compliant -- the
-        # calendar sits inside the middle 80% -- so one file can serve both, but
-        # it has to SAY so twice.
-        "icons": [{"src": "icon-%d.png" % s, "sizes": "%dx%d" % (s, s),
+        # the two always ends up wrong. They are different files: "any" is shown
+        # as it is, so it has rounded corners (his call: no pointy squares),
+        # while "maskable" fills the square for the launcher to crop.
+        "icons": [{"src": "%s-%d.png" % (stem, s), "sizes": "%dx%d" % (s, s),
                    "type": "image/png", "purpose": purpose}
-                  for s in (192, 512) for purpose in ("any", "maskable")],
+                  for s in (192, 512)
+                  for stem, purpose in (("icon", "any"), ("maskable", "maskable"))],
     }
 
     files = {
@@ -1350,9 +1351,9 @@ def build(config, days=8, out=SITE):
         "sw.js": SW_JS.encode("utf-8"),
         ".nojekyll": b"",           # GitHub Pages must not run Jekyll over this
     }
-    files["favicon-32.png"] = _icon("favicon-32.png")
-    for size in (180, 192, 512):
-        files["icon-%d.png" % size] = _icon("icon-%d.png" % size)
+    for name in ("favicon-32.png", "icon-180.png", "icon-192.png", "icon-512.png",
+                 "maskable-192.png", "maskable-512.png"):
+        files[name] = _icon(name)
 
     for name, data in files.items():
         with open(os.path.join(out, name), "wb") as fh:

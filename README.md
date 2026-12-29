@@ -526,16 +526,20 @@ upsets. It was orange until then. Pink was mocked up first and he turned it
 down, so do not bring it back. Team colours are untouched. The card is a step
 darker than the palette's own `#212425`, which dimmed the dark blue stripes.
 
-Roboto Slab for the date at the top, Libre Franklin for the rest: the pair his
-other apps are moving to. Libre Franklin's digits are 17% taller and 38% wider
-than Source Sans 3's at the same size, and he saw it straight away in the
-scores and times, so the sizes in `render.CSS` are smaller than they look.
+Roboto Slab for the date at the top, Roboto for the rest: the pair he chose for
+all his apps. Libre Franklin was live for part of 2026-12-29 and he did not like
+it, so do not bring it back. Roboto's digits are 9% taller and 13% wider than
+Source Sans 3's at the same size, so the sizes in `render.CSS` are smaller than
+they look.
 
 The icon is a dark calendar with a football, soccer ball, baseball and
 basketball for days (his idea; he asked for soccer over a hockey puck). It
 lives in `art/`: `icon.svg` is the drawing and the PNGs beside it are what the
-build copies out. Changing the drawing means exporting all four PNGs again,
-because the build has no image library. Everything sits within 40% of the
+build copies out. `favicon-32` and `icon-192/512` have rounded corners (his
+call: circles or rounded corners, no pointy squares). `maskable-192/512` and
+`icon-180` stay full squares because Android and iOS crop those themselves.
+Changing the drawing means exporting all six PNGs again, because the build has
+no image library. Everything sits within 40% of the
 centre, which is what Android keeps when it crops the icon to a circle.
 
 ## The score's colour

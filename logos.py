@@ -253,7 +253,7 @@ def choose(dark_url, default_url, session):
 
 PREVIEW_CSS = """
 body { background: #121414; color: #fffff7; margin: 0; padding: 28px;
-  font: 15px/1.5 "Libre Franklin", -apple-system, "Segoe UI", sans-serif; }
+  font: 15px/1.5 Roboto, -apple-system, "Segoe UI", sans-serif; }
 h1 { font-size: 22px; margin: 0 0 4px; }
 h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .08em;
   color: #a3a9ab; margin: 30px 0 10px; }

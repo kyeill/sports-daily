@@ -62,7 +62,7 @@ GOOGLE_FONTS = [
 ]
 
 FONTS = [
-    ("Current - Libre Franklin", '"Libre Franklin", sans-serif'),
+    ("Current - Roboto", "Roboto, sans-serif"),
     ("System UI",
      '-apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif'),
     ("Segoe UI Variable", '"Segoe UI Variable Text", "Segoe UI", sans-serif'),
