@@ -1,3 +1,9 @@
+## 2026-12-29 (evening) — Google Sans instead of Roboto
+
+His call, for every app. Roboto Slab stays on the date. Scores and times came
+down a touch and phone names are set slightly tighter, so the same names fit.
+Figures are fixed-width everywhere, because Google Sans's 1 is narrow.
+
 ## 2026-12-29 (later) — Roboto instead of Libre Franklin
 
 He saw Libre Franklin live and did not like it. Roboto was his pick of six,

@@ -6,14 +6,14 @@ from datetime import datetime
 
 import filters
 
-# Roboto for everything but the page title, which is Roboto Slab: the
+# Google Sans for everything but the page title, which is Roboto Slab: the
 # pair all his apps share. With the system stack behind it so a cold offline load still
 # looks right. Only the weights the page actually uses are requested.
 FONT_LINK = (
     '<link rel="preconnect" href="https://fonts.googleapis.com">'
     '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
     '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?'
-    'family=Roboto:wght@400;600&family=Roboto+Slab:wght@700'
+    'family=Google+Sans:wght@400;600&family=Roboto+Slab:wght@700'
     '&display=swap">'
 )
 
@@ -39,14 +39,15 @@ html { color-scheme: dark; }
 * { box-sizing: border-box; }
 body {
   margin: 0; padding: 24px 16px 64px; background: var(--bg); color: var(--ink);
-  font: 15px/1.5 Roboto, -apple-system, "Segoe UI", Roboto, Helvetica,
+  font: 15px/1.5 "Google Sans", -apple-system, "Segoe UI", Roboto, Helvetica,
         Arial, sans-serif;
+  /* its default 1 is far narrower than its 0, so every figure is fixed-width */
+  font-variant-numeric: tabular-nums;
 }
 .wrap { max-width: 860px; margin: 0 auto; }
-/* Roboto draws its digits 9% taller and 13% wider than Source Sans 3 did at the
+/* Google Sans draws its digits taller and wider than Source Sans 3 did at the
    same size, so the sizes below are smaller than they read: they land about
-   where the old page had them. Libre Franklin was tried for a day at the old
-   sizes, where the scores and times looked too big, and then dropped. */
+   where the old page had them. */
 h1 { font-family: var(--slab); font-weight: 700; font-size: 24px; margin: 0 0 2px; letter-spacing: -0.01em; }
 .sub { color: var(--muted); font-size: 13px; margin-bottom: 26px; }
 .warn {
@@ -180,7 +181,7 @@ h2 {
    to beat them, or one of his winning as a favourite. Worth marking, not
    worth the yellow. */
 .s-rec.score.due { color: var(--rank); }
-.s-rec.score { color: var(--ink); font-size: 12px;
+.s-rec.score { color: var(--ink); font-size: 11.6px;
   font-variant-numeric: tabular-nums; }
 /* The team that lost. Struck through and dimmed -- the line alone is easy to
    miss at this size. */
@@ -241,7 +242,7 @@ h2 {
   display: block; min-height: var(--line-h); line-height: var(--line-h);
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
-.when { font-size: 11.9px; font-variant-numeric: tabular-nums; }
+.when { font-size: 11.6px; font-variant-numeric: tabular-nums; }
 /* A game actually on now. Keyed off the row's state rather than a class of
    its own, so the live script bolds and unbolds it just by updating that
    attribute as a game starts and finishes. */
@@ -271,7 +272,7 @@ h2 {
   .row { grid-template-columns: 1fr 84px; gap: 9px; padding: 9px 11px; }
   .right { padding-left: 9px; }
   .teams { grid-template-columns: 22px 18px 1fr auto; column-gap: 6px; }
-  .s-name { font-size: 13.4px; letter-spacing: -.01em; }
+  .s-name { font-size: 13.3px; letter-spacing: -.025em; }
   /* A long name wraps onto a second line rather than being cut off or
      swapped for an abbreviation. Abbreviating by length was tried and looked
      arbitrary -- it caught "Michigan State" and "Crystal Palace", which read
@@ -286,8 +287,9 @@ h2 {
      two broken things. Where it cannot fit beside the name it drops below. */
   .s-spread { display: inline; white-space: nowrap; }
   .s-rec, .s-spread { font-size: 10.6px; }
-  .s-rec.score { font-size: 11.9px; }
+  .s-rec.score { font-size: 11.6px; }
   .when, .nets { font-size: 11.6px; }
+  .when { font-size: 11.4px; }
   .s-note .wide { display: none; }
   .s-note .phone { display: inline; }
   .s-rec .wide { display: none; }

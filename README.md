@@ -526,11 +526,12 @@ upsets. It was orange until then. Pink was mocked up first and he turned it
 down, so do not bring it back. Team colours are untouched. The card is a step
 darker than the palette's own `#212425`, which dimmed the dark blue stripes.
 
-Roboto Slab for the date at the top, Roboto for the rest: the pair he chose for
-all his apps. Libre Franklin was live for part of 2026-12-29 and he did not like
-it, so do not bring it back. Roboto's digits are 9% taller and 13% wider than
-Source Sans 3's at the same size, so the sizes in `render.CSS` are smaller than
-they look.
+Roboto Slab for the date at the top, Google Sans for the rest: the pair he chose
+for all his apps. Libre Franklin and Roboto were each live for part of
+2026-12-29 first; he did not like Libre Franklin, so do not bring it back. Google
+Sans's digits are larger than Source Sans 3's at the same size, so the sizes in
+`render.CSS` are smaller than they look, and its default 1 is much narrower than
+its 0, so `body` sets `tabular-nums`.
 
 The icon is a dark calendar with a football, soccer ball, baseball and
 basketball for days (his idea; he asked for soccer over a hockey puck). It
