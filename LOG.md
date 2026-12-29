@@ -1,3 +1,9 @@
+## 2026-12-29 (night) — The desktop day bar fills its width
+
+His call: the date tabs are equal widths and run edge to edge across the bar,
+where they used to be sized to their text and stop about 130px short. Being a
+grid, the bar can no longer wrap to a second row. The phone bar still scrolls.
+
 ## 2026-12-29 (evening) — Google Sans instead of Roboto
 
 His call, for every app. Roboto Slab stays on the date. Scores and times came

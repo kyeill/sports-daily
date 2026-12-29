@@ -62,16 +62,17 @@ APP_CSS = """
    On a desktop there is no swipe to suggest, so a tab half off the edge just
    looks broken, and a tab on a second row looks worse.
 
-   The strip has to hold 16 tabs in 860px. They are not all the same width, so
-   the bar grows through the month as the single-digit days fall off the front
-   of it. Sized for the worst case instead of for today -- all 16 two-digit,
-   which happens from the 10th of any month. It wrapped on 2026-11-08 in Source
-   Sans 3 at 8px padding, and would have again in wider fonts at 7px. At 5px
-   padding and a 5px gap they come to under 800px. `flex-wrap` stays as the net
-   if the day count ever grows. */
+   So the 16 tabs split the bar into equal widths, edge to edge (his call,
+   2026-12-29). A grid cannot wrap to a second row, which the old
+   sized-to-the-text tabs did on 2026-11-08. No side padding: the column sets
+   the width and the text is centred in it. At 860px a tab is 49px and "Today",
+   the widest word, has 5px to spare each side; at 769px it still just fits. */
 @media (min-width: 769px) {
-  .days { flex-wrap: wrap; overflow-x: visible; gap: 5px; }
-  .days button { padding: 7px 5px; }
+  .days {
+    display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr);
+    overflow-x: visible; gap: 5px;
+  }
+  .days button { padding: 7px 0; }
 }
 .day { display: none; }
 .day.on { display: block; }
