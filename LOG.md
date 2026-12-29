@@ -1,3 +1,10 @@
+## 2026-12-28 — the Rose Bowl loses its sponsor
+
+`CFP Quarterfinal (Rose Bowl Game Pres. by Prudential)` was on the page: the
+sponsor rule only knew "Presented by" spelled out. It takes "Pres. by" now, and
+"Bowl Game" inside brackets drops the Game, so it is **CFP Quarterfinal (Rose
+Bowl)** like the other three.
+
 ## 2026-12-25 — Christmas National is NFL and NBA
 
 Asked for on the day. On 25 December National is two cards, the NFL then the

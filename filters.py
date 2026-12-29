@@ -3518,15 +3518,16 @@ def _unsponsored(label, config):
         pattern = re.compile(r"(?:^|(?<=\s))%s\s+" % re.escape(name), re.I)
         label = pattern.sub("", label, count=1)
     # "...National Championship Presented by AT&T" is the same noise with a
-    # preposition in front of it.
-    label = re.split(r"\s+presented by\s+", label, maxsplit=1, flags=re.I)[0]
+    # preposition in front of it. ESPN also files it as "Pres. by".
+    label = re.split(r"\s+pres(?:ented|\.)?\s+by\s+", label, maxsplit=1, flags=re.I)[0]
     # "CFP Semifinal at the Sugar Bowl" is a sentence; the bowl is an aside
     # and reads as one. And a round does not need the word Game after it.
     label = re.sub(r"\s+at the\s+(.+)$", r" (\1)", label.strip())
     label = re.sub(r"\s+Game$", "", label)
     # The Cotton Bowl Classic is the Cotton Bowl once it is in brackets after
     # a round name, and those four characters are the ones that wrap a phone.
-    label = re.sub(r"\bBowl Classic\b", "Bowl", label)
+    # Same for the Rose Bowl Game, whose Game the line above cannot reach.
+    label = re.sub(r"\bBowl (?:Classic|Game)\b", "Bowl", label)
     return label.strip()
 
 
