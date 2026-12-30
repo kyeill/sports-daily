@@ -546,6 +546,11 @@ Changing the drawing means exporting all six PNGs again, because the build has
 no image library. Everything sits within 40% of the
 centre, which is what Android keeps when it crops the icon to a circle.
 
+`art/pushover-icon-72.png` and `-192.png` are the same drawing with rounded
+corners, for the badge on Pushover alerts. The build does not use them. Pushover
+keeps its own copy, so a new drawing means uploading the 72px one by hand at
+<https://pushover.net/apps>.
+
 ## The score's colour
 
 Three, not two. **Yellow** is a result worth sitting up for: a rival beaten by

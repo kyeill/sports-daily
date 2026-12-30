@@ -6,6 +6,9 @@ solid yellow calendar with one star, on the page's black. He chose it from eight
 directions (ticket, pennant, scoreboard and so on), then kept this colouring over
 eleven others. All six PNGs were exported again.
 
+Also saved for Pushover, as `art/pushover-icon-72.png` and `-192.png`. Those are
+uploaded by hand.
+
 ## 2026-12-29 (night) — The desktop day bar fills its width
 
 His call: the date tabs are equal widths and run edge to edge across the bar,
