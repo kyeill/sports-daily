@@ -1,3 +1,10 @@
+## 2026-12-30 — A flatter calendar icon
+
+He liked the idea of the icon but found it too cute beside his other apps'. Same
+calendar and same four balls, now cobalt on a white page with a yellow header:
+three colours instead of seven, bigger balls, heavier lines. All six PNGs were
+exported again and every mark still sits inside Android's safe circle.
+
 ## 2026-12-29 (night) — The desktop day bar fills its width
 
 His call: the date tabs are equal widths and run edge to edge across the bar,

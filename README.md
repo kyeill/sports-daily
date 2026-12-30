@@ -533,9 +533,12 @@ Sans's digits are larger than Source Sans 3's at the same size, so the sizes in
 `render.CSS` are smaller than they look, and its default 1 is much narrower than
 its 0, so `body` sets `tabular-nums`.
 
-The icon is a dark calendar with a football, soccer ball, baseball and
-basketball for days (his idea; he asked for soccer over a hockey puck). It
-lives in `art/`: `icon.svg` is the drawing and the PNGs beside it are what the
+The icon is a calendar with a football, soccer ball, baseball and basketball
+for days (his idea; he asked for soccer over a hockey puck). It was redrawn on
+2026-12-30 in three flat colours: the first one had seven, with realistic balls
+on a dark calendar, and he found it too cute beside his other apps' icons,
+which are one bold shape in one or two colours. Do not add colour back to the
+balls. It lives in `art/`: `icon.svg` is the drawing and the PNGs beside it are what the
 build copies out. `favicon-32` and `icon-192/512` have rounded corners (his
 call: circles or rounded corners, no pointy squares). `maskable-192/512` and
 `icon-180` stay full squares because Android and iOS crop those themselves.
