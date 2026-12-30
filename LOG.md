@@ -1,3 +1,10 @@
+## 2026-12-30 — the Great Lakes Invitational is spelled out
+
+His call: always the full name, never "Great Lakes". Its line came out of
+`event_names` in `config.json`. Measured on the 2026-12-29 and 12-30 pages, it
+fits at 390px and wider; at 375px and under the row still falls back to
+"Grand Rapids", as any event name too long for the screen does.
+
 ## 2026-12-30 — The icon is a calendar with a star
 
 He found the calendar with four balls too cute beside his other apps' icons.

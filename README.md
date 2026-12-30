@@ -1009,10 +1009,16 @@ wording ("Seventh Place Game" is most of that budget, `7th` is a tenth of it)
 and the division names with it; `event_names` does the rest, which is mostly
 geography nobody needs twice -- "U.S. Virgin Islands Paradise Jam" is the
 Paradise Jam. A division in front of a round is dropped outright. There were
-25 strings over the line and the longest ran to 53 characters; there are now
-none and the longest is 29. It matters because the fallback for a line that
+25 strings over the line and the longest ran to 53 characters; that brought it
+to none, with the longest at 29. It matters because the fallback for a line that
 will not fit is to swap the event for the town, so on a phone the Paradise Jam
 final would have read "Charlotte Amalie".
+
+**The Great Lakes Invitational is always spelled out** (his call, 2026-12-30),
+so it is deliberately not in `event_names`: do not add it back to save width.
+"Great Lakes Invitational | Semis" needs 161px. That fits a screen 390px wide;
+at 375px and under the town rule above still applies and it reads
+"Grand Rapids | Semis".
 
 **A professional neutral site names its town too**, not the building: Munich
 rather than FC Bayern Munich Stadium, Mexico City rather than Estadio Banorte.
