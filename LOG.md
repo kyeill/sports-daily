@@ -1,9 +1,10 @@
-## 2026-12-30 — A flatter calendar icon
+## 2026-12-30 — The icon is a calendar with a star
 
-He liked the idea of the icon but found it too cute beside his other apps'. Same
-calendar and same four balls, now cobalt on a white page with a yellow header:
-three colours instead of seven, bigger balls, heavier lines. All six PNGs were
-exported again and every mark still sits inside Android's safe circle.
+He found the calendar with four balls too cute beside his other apps' icons.
+Flattening the balls to one colour still left it too busy, so they are gone: a
+solid yellow calendar with one star, on the page's black. He chose it from eight
+directions (ticket, pennant, scoreboard and so on), then kept this colouring over
+eleven others. All six PNGs were exported again.
 
 ## 2026-12-29 (night) — The desktop day bar fills its width
 
