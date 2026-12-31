@@ -1086,11 +1086,14 @@ anything else on the machine.
 What it covers:
 
 * **NFL, MLB, NBA, NHL** -- full city and nickname ("Detroit Tigers", not
-  "Tigers"). These are identity mappings; they exist to be edited.
+  "Tigers"). These are identity mappings; they exist to be edited. The one
+  that is not: ESPN's "LA Clippers" prints as "Los Angeles Clippers". Cities
+  are always spelled out (his call, 2026-12-31).
 * **MLS** -- the full club name, with FC/SC/CF dropped only where the club is
   still two words without it. Austin FC, Charlotte FC, Nashville SC, Toronto
   FC, FC Dallas and CF Montreal keep theirs because dropping it leaves one
   word. LAFC is "Los Angeles", Red Bull New York is "New York Red Bulls".
+  LA Galaxy stays "LA Galaxy": that is the club's name.
 * **College** -- acronyms spelled out (Louisiana State, Southern Methodist,
   Southern California) except UCLA, UAB, UNLV, UTEP, UTSA, NJIT and RIT.
 * **EPL and Europe** -- United/City/Town/Albion kept, club-type words dropped

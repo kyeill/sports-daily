@@ -4,6 +4,15 @@ On a phone each tab was as wide as its own text, 46px to 63px. They are all
 58px now. Measured over every date in 2026 in the real font: "Today" is the
 widest label at 39.2px. The desktop bar is unchanged.
 
+## 2026-12-31 — the Clippers are Los Angeles, not LA
+
+His call: cities are always spelled out. ESPN writes "LA Clippers" and the
+names table had copied it, the only pro team it did that to. It now prints
+"Los Angeles Clippers", and the phone's short form beside a line is
+"Los Angeles (-1.5)" rather than "LA (-1.5)". Against the Lakers it is still
+"Clippers". LA Galaxy stays, also his call. Games History and Standings still
+say "LA Clippers"; he left those alone for now.
+
 ## 2026-12-30 — the Great Lakes Invitational is spelled out
 
 His call: always the full name, never "Great Lakes". Its line came out of

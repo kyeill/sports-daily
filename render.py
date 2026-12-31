@@ -539,9 +539,10 @@ def _game_html(game, show_league, config):
         places = {s: (game[s].get("location") or "").strip() for s in ("home", "away")}
         # ESPN writes the Clippers' city "LA" and the Lakers' "Los Angeles".
         same = {"LA": "Los Angeles", "NY": "New York"}
-        if places["home"] and places["away"] and (same.get(places["home"], places["home"])
-                                                  != same.get(places["away"], places["away"])):
-            cities = places
+        full = {s: same.get(places[s], places[s]) for s in places}
+        if places["home"] and places["away"] and full["home"] != full["away"]:
+            # Spelled out here too, never "LA" (his call 2026-12-31).
+            cities = full
         elif places["home"] and places["away"]:
             # One city, two teams: the nickname is what tells them apart, so
             # that is what stays -- "Rangers (-1.5)" against the Islanders.
