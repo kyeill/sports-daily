@@ -1,3 +1,9 @@
+## 2026-12-31 — day tabs all one width on a phone
+
+On a phone each tab was as wide as its own text, 46px to 63px. They are all
+58px now. Measured over every date in 2026 in the real font: "Today" is the
+widest label at 39.2px. The desktop bar is unchanged.
+
 ## 2026-12-30 — the Great Lakes Invitational is spelled out
 
 His call: always the full name, never "Great Lakes". Its line came out of

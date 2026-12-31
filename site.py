@@ -47,9 +47,12 @@ APP_CSS = """
   -webkit-overflow-scrolling: touch; scrollbar-width: none;
 }
 .days::-webkit-scrollbar { display: none; }
+/* Every tab the same width on a phone too (his call, 2026-12-31). Sized to the
+   text they ran from 46px to 63px. "Today" is the widest word at 39.2px, over
+   a whole year of labels, so 58px leaves it 8px each side. */
 .days button {
-  flex: 0 0 auto; font: inherit; font-size: 13px; line-height: 1.15;
-  padding: 7px 11px; border-radius: 9px; cursor: pointer; text-align: center;
+  flex: 0 0 58px; font: inherit; font-size: 13px; line-height: 1.15;
+  padding: 7px 0; border-radius: 9px; cursor: pointer; text-align: center;
   background: var(--card); color: var(--ink); border: 1px solid var(--line);
 }
 .days button b { display: block; font-size: 13.9px; font-weight: 600; }
@@ -72,7 +75,6 @@ APP_CSS = """
     display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr);
     overflow-x: visible; gap: 5px;
   }
-  .days button { padding: 7px 0; }
 }
 .day { display: none; }
 .day.on { display: block; }
