@@ -1,3 +1,11 @@
+## 2027-01-01 (later) — The TV is solid, with a football
+
+He saw the outlined TV live and found it "kinda basic", naming Lift Log, Reading
+Plan, Games History, RSS Feeds and the league crown as icons he likes. Those are
+all solid shapes, so the TV was redrawn solid with a football cut out of it. He
+picked it from seven bolder drawings on red, blue and purple, then asked for it
+on black.
+
 ## 2027-01-01 — The icon is a TV
 
 He found the calendar with a star too big for the circle, and still noisy. Shown
