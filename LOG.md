@@ -1,3 +1,12 @@
+## 2027-01-01 — The icon is a TV
+
+He found the calendar with a star too big for the circle, and still noisy. Shown
+six calmer marks (a plainer calendar with the star, a plain calendar, a star, a
+sunrise, a trophy, a whistle), he suggested a TV instead, and picked the antenna
+TV with an open screen from six drawings of one. It reaches 28% of the way out
+from the centre, where the calendar reached 38%. Both Pushover files were redrawn
+too; the 72px one is uploaded by hand.
+
 ## 2026-12-31 — day tabs all one width on a phone
 
 On a phone each tab was as wide as its own text, 46px to 63px. They are all

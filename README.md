@@ -533,18 +533,21 @@ Sans's digits are larger than Source Sans 3's at the same size, so the sizes in
 `render.CSS` are smaller than they look, and its default 1 is much narrower than
 its 0, so `body` sets `tabular-nums`.
 
-The icon is a yellow calendar with a star cut out of it, on the page's own
-`#121414` (his pick, 2026-12-30). It replaced a dark calendar holding a
-football, soccer ball, baseball and basketball, which he found too cute, and
-too busy even once the balls were flat shapes: his other apps' icons are one
-bold shape in one or two colours. Do not bring the balls back. He was shown
-eleven other colourings and kept yellow on black. It lives in `art/`: `icon.svg` is the drawing and the PNGs beside it are what the
+The icon is a yellow TV with an antenna and an open screen, on the page's own
+`#121414` (his pick, 2027-01-01). It replaced a calendar with a star cut out of
+it, which filled too much of the phone's circle and still felt noisy to him; that
+had replaced a calendar holding four balls, too cute and too busy. Do not bring
+either back: his other apps' icons are one bold shape in one or two colours.
+
+It lives in `art/`: `icon.svg` is the drawing and the PNGs beside it are what the
 build copies out. `favicon-32` and `icon-192/512` have rounded corners (his
 call: circles or rounded corners, no pointy squares). `maskable-192/512` and
 `icon-180` stay full squares because Android and iOS crop those themselves.
 Changing the drawing means exporting all six PNGs again, because the build has
-no image library. Everything sits within 40% of the
-centre, which is what Android keeps when it crops the icon to a circle.
+no image library. The TV stays within 29% of
+the centre. Android keeps 40% when it crops to a circle, but the calendar used
+nearly all of that and looked too big. The files Android does not crop are zoomed
+in to match: 1.15x for `icon-*` and the Pushover badge, 1.5x for `favicon-32`.
 
 `art/pushover-icon-72.png` and `-192.png` are the same drawing with rounded
 corners, for the badge on Pushover alerts. The build does not use them. Pushover
