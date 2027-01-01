@@ -1,3 +1,18 @@
+## 2027-01-01 (afternoon) — The brackets get their own names, and Big Ten bowls go blue
+
+Two asks. The heading over the playoff reads College Football Playoff, and in
+March the basketball reads NCAA Tournament. And a bowl's name is blue when a
+Big Ten team is in it, playoff quarterfinals and semifinals included.
+
+Found on the way: no bowl turned blue at first, because the football conference
+list is empty for 2027. ESPN files this season under 2026 and the code asked
+for the calendar year, so the Big Ten rules had been off since midnight. It now
+falls back a year. Two stripes on the 12/31 page went back to the Big Ten side:
+UCLA over SMU, and USC over Ole Miss.
+
+Checked on eleven real days from March 2026 to 2 January 2027, and on made-up
+days mixing the tournament with the NIT and the Crown.
+
 ## 2027-01-01 (later still) — The browser tab lets go of the old icon
 
 His Chrome tab stayed on the old icon after the new one went live. The site was

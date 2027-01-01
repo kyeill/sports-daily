@@ -842,6 +842,12 @@ semi-final names its bowl instead -- and only where the result stays inside
 `ROUND_WIDTH`. The NCAA hockey championship runs to 39 characters before
 anything is added, so it keeps its title and loses the town.
 
+**A bowl with a Big Ten team in it has its name in blue** (`--rank`; asked
+2027-01-01). `bowl_in_blue` wants the word Bowl in the title, so a CFP
+quarterfinal or semifinal counts, and a first-round game or the national
+championship does not. The conferences are `bowl_blue_conferences` in
+config.json.
+
 ## The colour stripe
 
 **Black is never printed.** A colour with no hue left in it -- black, or a
@@ -1282,7 +1288,7 @@ things:
 **Football**
 
 * ranked college football in the regular season
-* the CFP in full
+* the CFP in full, under **College Football Playoff** rather than Football
 * every other bowl, ranked or not, under its own heading, Football | Various
 * the NFL's standalone windows, and its playoffs
 
@@ -1292,6 +1298,14 @@ things:
 * the NCAA tournament, the NIT and the Crown. No ranked test is needed: in the
   bracket ESPN puts the **seed** in the rank field, so every tournament game
   reads as ranked anyway
+
+**In the bracket the heading is the bracket's name** (asked 2027-01-01):
+College Football Playoff, and NCAA Tournament, with a March Saturday keeping
+its windows (`NCAA Tournament | Afternoon`). `bracket_heading` renames a
+heading only when every game under it is in the bracket, and last of all,
+because the splitting and `section_order` go by the sport's name. An NIT or
+Crown game on a tournament day goes to Basketball | Various, as a minor bowl
+beside the playoff goes to Football | Various. Alone, it is plain Basketball.
 
 **National** runs in **two halves**, with a gap between them the same height as
 the one between a heading and its card. The lead half holds the games that are
@@ -1610,6 +1624,11 @@ would be sent now.
 - **College hockey conference tournaments are season type 2**, not 3 — only the
   note headline ("ECAC - Semifinal") distinguishes them, and plain regular-season
   games have no headline at all. The NCAA regionals and Frozen Four *are* type 3.
+- **A football season keeps the year it started.** In January ESPN's conference
+  list for the new year is empty, so `conference_names` falls back to the year
+  before. Until 2027-01-01 it asked for the calendar year alone, and every
+  football conference went blank at midnight, taking the Big Ten stripe rules
+  with it.
 - **Bowls are season type 3** with the bowl name in the headline, so
   `include_postseason` covers bowls and the CFP together.
 - **`clincher` is absent until late in a season**, so a missing value must read

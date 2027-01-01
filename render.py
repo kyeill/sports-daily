@@ -208,6 +208,8 @@ h2 {
 /* A league's `phone_detail` shorthand: both wordings are in the page, and the
    width picks one -- a build cannot know the screen it will be read on. */
 .s-note .phone { display: none; }
+/* A bowl with a Big Ten team in it; see `bowl_in_blue`. */
+.s-note.bowl { color: var(--rank); }
 .s-rec .phone { display: none; }
 /* A filtered-out game kept in reserve for an upset; see `lurking_upset`. */
 .row.lurk, .lurk-sect { display: none; }
@@ -583,8 +585,9 @@ def _game_html(game, show_league, config):
     if series and (" " + series) in body:
         body = body.replace(" " + series, "", 1)
     if detail and game.get("postseason"):
-        note = ('<span class="s-note">%s<span class="series">%s</span></span>'
-                % (_phone_wording(body, game), _esc(" " + series) if series else ""))
+        blue = " bowl" if filters.bowl_in_blue(game, config) else ""
+        note = ('<span class="s-note%s">%s<span class="series">%s</span></span>'
+                % (blue, _phone_wording(body, game), _esc(" " + series) if series else ""))
     else:
         note = (('<span class="s-note"%s>%s</span>'
                  % (_alternatives(detail, game), _phone_wording(detail, game)))
@@ -798,7 +801,8 @@ def sections_for(games, config):
             out.append((name, sum(cards, []) if cards else ordered))
         else:
             out.append((name, ordered))
-    return filters.sink_finished_soccer(filters.order_sections(out, config))
+    out = filters.sink_finished_soccer(filters.order_sections(out, config))
+    return [(filters.bracket_heading(name, block), block) for name, block in out]
 
 
 def day_body(day, games, config, notes=None, info=None):

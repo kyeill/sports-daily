@@ -2662,6 +2662,12 @@ def split_football(block, config):
 
 
 def split_basketball(block, config):
+    # In March the tournament has the main heading to itself, as the playoff
+    # does in football: an NIT or Crown game the same day is the rest.
+    if any(is_ncaa_tournament(g) and not g.get("_lurk") for g in block):
+        for game in block:
+            if not is_ncaa_tournament(game):
+                game["_various"] = True
     _mark_off_saturday(block, config, "basketball_windows")
     return split_windows(block, config, "basketball_windows", "Basketball")
 
@@ -2824,6 +2830,24 @@ def split_windows(block, config, key, plain):
     return done(out or [(plain, block)])
 
 
+def bracket_heading(title, games):
+    """The bracket's own name, for a heading with nothing else under it.
+
+    "Football" over four playoff games is "College Football Playoff", and
+    "Basketball | Afternoon" in March is "NCAA Tournament | Afternoon" (asked
+    2027-01-01). Applied last, after the sections are in order, because the
+    splitting and Saturday's running order both go by the sport's name.
+    """
+    sport, bar, window = title.partition(" | ")
+    test, name = {"Football": (is_cfp, "College Football Playoff"),
+                  "Basketball": (is_ncaa_tournament, "NCAA Tournament"),
+                  }.get(sport, (None, ""))
+    if not test or not games or not all(test(g) for g in games):
+        return title
+    # "Ranked" only ever meant "not Various"; the bracket says so already.
+    return name if window in ("", "Ranked") else name + bar + window
+
+
 def window_titles(config):
     """Every heading the splitters can produce, for the renderer to spot.
 
@@ -2836,6 +2860,9 @@ def window_titles(config):
         titles |= {g.get("title") for g in (rules.get("groups") or []) if g.get("title")}
         if rules.get("tbd_title"):
             titles.add(rules["tbd_title"])
+    # A March Saturday's windows carry the tournament's name instead.
+    titles |= {t.replace("Basketball", "NCAA Tournament", 1) for t in titles
+               if t.startswith("Basketball | ")}
     return titles
 
 
@@ -3408,6 +3435,28 @@ def section_of(game, config):
 
 def is_cfp(game):
     return "college football playoff" in (game.get("note") or "").lower()
+
+
+def is_ncaa_tournament(game):
+    """The men's basketball bracket, and not the NIT or the Crown."""
+    return "ncaa men's basketball championship" in (game.get("note") or "").lower()
+
+
+def bowl_in_blue(game, config):
+    """A bowl with a Big Ten team in it, whose name is printed in blue.
+
+    Any game that names a bowl, so a playoff quarterfinal counts and a first
+    round on somebody's campus does not. Each side's own conference is asked,
+    because `game["conference"]` is the two joined together.
+    """
+    if (game.get("league_label") or "") != "College Football":
+        return False
+    if not game.get("postseason") or "bowl" not in (game.get("note") or "").lower():
+        return False
+    wanted = config.get("bowl_blue_conferences") or []
+    league = game.get("_league") or {}
+    return any(_conference_of(league, game[side]) in wanted
+               for side in ("home", "away"))
 
 
 def is_fbs(game, league):

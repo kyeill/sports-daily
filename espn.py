@@ -87,12 +87,19 @@ def conference_names(league_path, season=None):
         _conf_cache[league_path] = {}
         return {}
     sport, league, root = spec
-    season = season or datetime.now().year
-    url = "%s/%s/leagues/%s/seasons/%s/types/2/groups/%s/children" % (
-        CORE, sport, league, season, root)
-    data = _get(url, {"limit": 200},
-                cache_key="conf-%s-%s" % (league, season),
-                max_age_min=60 * 24 * 30)
+    # ESPN names a football season for the year it starts, so in January the
+    # new year's list is empty and last year's is the one being played. Asked
+    # only for the calendar year, every football conference went blank at
+    # midnight on 1 January 2027, in the middle of the bowls.
+    year = datetime.now().year
+    for season in ([season] if season else [year, year - 1]):
+        url = "%s/%s/leagues/%s/seasons/%s/types/2/groups/%s/children" % (
+            CORE, sport, league, season, root)
+        data = _get(url, {"limit": 200},
+                    cache_key="conf-%s-%s" % (league, season),
+                    max_age_min=60 * 24 * 30)
+        if (data or {}).get("items"):
+            break
     names = {}
     for item in (data or {}).get("items", []):
         ref = item.get("$ref")
