@@ -1,3 +1,10 @@
+## 2027-01-01 (evening) — The blue moves to the network, and off the playoff
+
+He saw the blue bowl names on the live page, took them off the playoff games,
+then moved the blue altogether: a Big Ten team in an ordinary bowl now turns
+the network on the right blue, and every bowl name is grey again. A playoff
+game has no blue at all, whoever is in it.
+
 ## 2027-01-01 (afternoon) — The brackets get their own names, and Big Ten bowls go blue
 
 Two asks. The heading over the playoff reads College Football Playoff, and in

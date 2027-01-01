@@ -842,11 +842,12 @@ semi-final names its bowl instead -- and only where the result stays inside
 `ROUND_WIDTH`. The NCAA hockey championship runs to 39 characters before
 anything is added, so it keeps its title and loses the town.
 
-**A bowl with a Big Ten team in it has its name in blue** (`--rank`; asked
-2027-01-01). `bowl_in_blue` wants the word Bowl in the title, so a CFP
-quarterfinal or semifinal counts, and a first-round game or the national
-championship does not. The conferences are `bowl_blue_conferences` in
-config.json.
+**A bowl with a Big Ten team in it has its network in blue** (`--rank`, the
+same blue as a marquee window; asked 2027-01-01). The bowl's name stays grey:
+it was the blue part for an afternoon, and he moved it. `bowl_in_blue` wants
+the word Bowl in the title. A College Football Playoff game is never blue,
+name or network, whoever is in it. The conferences are `bowl_blue_conferences`
+in config.json.
 
 ## The colour stripe
 

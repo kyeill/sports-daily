@@ -208,8 +208,6 @@ h2 {
 /* A league's `phone_detail` shorthand: both wordings are in the page, and the
    width picks one -- a build cannot know the screen it will be read on. */
 .s-note .phone { display: none; }
-/* A bowl with a Big Ten team in it; see `bowl_in_blue`. */
-.s-note.bowl { color: var(--rank); }
 .s-rec .phone { display: none; }
 /* A filtered-out game kept in reserve for an upset; see `lurking_upset`. */
 .row.lurk, .lurk-sect { display: none; }
@@ -256,7 +254,8 @@ h2 {
    CBS at 3:30, NBC on Saturday night, the Saturday Premier League match --
    carry the network in the same blue the ranks use, so the week's marquee
    games are findable without reading every row. Matched on network AND
-   kickoff: the same channels carry ordinary games at other hours. */
+   kickoff: the same channels carry ordinary games at other hours. A bowl
+   with a Big Ten team in it gets the same; see `bowl_in_blue`. */
 .nets.marquee { color: var(--rank); }
 /* One of his own in National, on a channel anyone can watch. Down there the
    network is the point of the row, and the muted grey read as small print. */
@@ -585,9 +584,8 @@ def _game_html(game, show_league, config):
     if series and (" " + series) in body:
         body = body.replace(" " + series, "", 1)
     if detail and game.get("postseason"):
-        blue = " bowl" if filters.bowl_in_blue(game, config) else ""
-        note = ('<span class="s-note%s">%s<span class="series">%s</span></span>'
-                % (blue, _phone_wording(body, game), _esc(" " + series) if series else ""))
+        note = ('<span class="s-note">%s<span class="series">%s</span></span>'
+                % (_phone_wording(body, game), _esc(" " + series) if series else ""))
     else:
         note = (('<span class="s-note"%s>%s</span>'
                  % (_alternatives(detail, game), _phone_wording(detail, game)))
@@ -595,7 +593,10 @@ def _game_html(game, show_league, config):
 
     shown = filters.display_networks(game, config)
     networks = "/".join(shown)
-    marquee = filters.marquee_window(game, game.get("_league"), config, shown)
+    # A playoff game is never blue, even in a Saturday window.
+    marquee = (not filters.is_cfp(game)
+               and (filters.marquee_window(game, game.get("_league"), config, shown)
+                    or filters.bowl_in_blue(game, config)))
 
     # Your team's colour when you are involved, otherwise whichever team makes
     # the game interesting; black when both sides do.

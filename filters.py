@@ -3443,15 +3443,18 @@ def is_ncaa_tournament(game):
 
 
 def bowl_in_blue(game, config):
-    """A bowl with a Big Ten team in it, whose name is printed in blue.
+    """A bowl with a Big Ten team in it, whose network is printed in blue.
 
-    Any game that names a bowl, so a playoff quarterfinal counts and a first
-    round on somebody's campus does not. Each side's own conference is asked,
-    because `game["conference"]` is the two joined together.
+    Never a playoff game, which has a heading of its own: Kyle's call,
+    2027-01-01, after seeing the quarterfinals in blue. Each side's own
+    conference is asked, because `game["conference"]` is the two joined
+    together.
     """
     if (game.get("league_label") or "") != "College Football":
         return False
     if not game.get("postseason") or "bowl" not in (game.get("note") or "").lower():
+        return False
+    if is_cfp(game):
         return False
     wanted = config.get("bowl_blue_conferences") or []
     league = game.get("_league") or {}
