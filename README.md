@@ -550,6 +550,11 @@ the centre. Android keeps 40% when it crops to a circle, but the calendar used
 nearly all of that and looked too big. The files Android does not crop are zoomed
 in to match: 1.15x for `icon-*` and the Pushover badge, 1.35x for `favicon-32`.
 
+The page asks for the tab icon as `favicon-32.png?v=<tag>`, the tag being made
+from the picture itself (`_icon_url` in `site.py`). Chrome files tab icons by
+address and kept showing him the old one (2027-01-01) when a new picture arrived
+under the same name.
+
 `art/pushover-icon-72.png` and `-192.png` are the same drawing with rounded
 corners, for the badge on Pushover alerts. The build does not use them. Pushover
 keeps its own copy, so a new drawing means uploading the 72px one by hand at

@@ -13,6 +13,7 @@ to arrange.
 """
 
 import argparse
+import hashlib
 import json
 import os
 from datetime import datetime, timedelta
@@ -1251,6 +1252,15 @@ def _icon(name):
         return fh.read()
 
 
+def _icon_url(name):
+    """The icon's address, with a tag that changes when the picture does.
+
+    Chrome files tab icons by address, apart from its page cache, and keeps
+    showing the old picture when a new one arrives under the same name.
+    """
+    return "%s?v=%s" % (name, hashlib.sha1(_icon(name)).hexdigest()[:8])
+
+
 def _clock(when):
     """'9:10 am' -- %-I is not portable on Windows, so strip the zero by hand."""
     return when.strftime("%I:%M %p").lstrip("0").lower()
@@ -1322,7 +1332,8 @@ def build(config, days=8, out=SITE):
         # at icon-192 meant the same asset was both the tab favicon and the
         # maskable app icon, and the adaptive icon stopped being applied on
         # Android. Nothing here should name a file the manifest claims.
-        '<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">'
+        '<link rel="icon" type="image/png" sizes="32x32" href="' +
+        _icon_url("favicon-32.png") + '">'
         '<style>%s%s</style></head><body><div class="wrap">'
         '<nav class="days" id="days">%s</nav>%s'
         '</div><script>%s</script></body></html>'

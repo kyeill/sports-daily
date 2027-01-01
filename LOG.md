@@ -1,3 +1,10 @@
+## 2027-01-01 (later still) — The browser tab lets go of the old icon
+
+His Chrome tab stayed on the old icon after the new one went live. The site was
+serving the right file; Chrome keeps tab icons by address, and the name had not
+changed. The address now carries a tag made from the picture, so a new drawing
+always has a new address.
+
 ## 2027-01-01 (later) — The TV is solid, with a football
 
 He saw the outlined TV live and found it "kinda basic", naming Lift Log, Reading
